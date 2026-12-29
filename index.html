@@ -75,10 +75,11 @@ button.active-mode{background:#8dffc0;color:#142430;border-color:#8dffc0}
 </div>
 <div id="lv"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z),R=(a,b)=>a+Math.random()*(b-a);
 const isAndroid=/Android/i.test(navigator.userAgent)||('ontouchstart' in window && Math.min(innerWidth,innerHeight)<900 && !matchMedia('(pointer:fine)').matches);
-let netMode='split',myRole=0,peerConn=null,dataChan=null,isHost=false,netSeq=0,lastNetSend=0,remoteInput=null;
+let netMode='split',myRole=0,peer=null,peerConnData=null,isHost=false,netSeq=0,lastNetSend=0,remoteInput=null;
 function applyNetModeUI(){
  document.body.classList.toggle('mp-mode',netMode==='mp');
  document.getElementById('mp-bar').style.display=(run&&netMode==='mp')?'flex':'none';
@@ -357,52 +358,50 @@ function gatherLocalInput(i){
  return{ix,iz,yaw,jump,dash,cast}
 }
 function sendNetState(){
- if(!dataChan||dataChan.readyState!=='open')return;
+ if(!peerConnData||!peerConnData.open)return;
  const now=performance.now();if(now-lastNetSend<55)return;lastNetSend=now;
  if(isHost){
-  dataChan.send(JSON.stringify({type:'snap',seq:++netSeq,li,prog,score,
-   p:P.map(q=>({x:q.pos.x,y:q.pos.y,z:q.pos.z,vx:q.v.x,vy:q.v.y,vz:q.v.z,yaw:q.yaw,face:q.face,dash:q.dash,on:q.on,cast:q.cast}))}));
+  peerConnData.send({type:'snap',seq:++netSeq,li,prog,score,
+   p:P.map(q=>({x:q.pos.x,y:q.pos.y,z:q.pos.z,vx:q.v.x,vy:q.v.y,vz:q.v.z,yaw:q.yaw,face:q.face,dash:q.dash,on:q.on,cast:q.cast}))});
  }else{
-  dataChan.send(JSON.stringify({type:'input',role:myRole,in:gatherLocalInput(myRole)}));
+  peerConnData.send({type:'input',role:myRole,in:gatherLocalInput(myRole)});
  }
 }
 function setupPeer(host,roomCode){
- isHost=host;const sigUrl=(location.hostname==='localhost'||location.hostname==='127.0.0.1')?'':'';
- const PC=window.RTCPeerConnection||window.webkitRTCPeerConnection;
- if(!PC){say('Браузърът не поддържа WebRTC P2P');return}
- peerConn=new PC({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+ isHost=host;
+ if(peer){try{peer.destroy()}catch(e){}peer=null;peerConnData=null}
+ if(typeof Peer==='undefined'){say('PeerJS не е зареден. Проверете интернет връзката.');return}
  const statusEl=document.getElementById('mp-status');
- const bindChan=ch=>{
-  dataChan=ch;
-  ch.onopen=()=>{statusEl.textContent='P2P: свързан ('+(host?'Хост':'Гост')+')';say('Мултиплеър стаята е свързана!')};
-  ch.onclose=()=>{statusEl.textContent='P2P: прекъснат'};
-  ch.onmessage=ev=>{
-   try{const msg=JSON.parse(ev.data);
-    if(msg.type==='input'&&isHost){remoteInput=msg.in}
-    else if(msg.type==='snap'&&!isHost){
-     if(msg.li!==li)load(msg.li);
-     prog=msg.prog;score=msg.score;
-     msg.p.forEach((s,idx)=>{const q=P[idx];if(!q)return;q.pos.set(s.x,s.y,s.z);q.v.set(s.vx,s.vy,s.vz);q.yaw=s.yaw;q.face=s.face;q.dash=s.dash;q.on=s.on;q.cast=s.cast});
-    }
-   }catch(e){}
-  };
+ const cleanCode=(roomCode||('IM'+Math.random().toString(36).slice(2,6))).toUpperCase().replace(/[^A-Z0-9]/g,'');
+ const bindConn=conn=>{
+  peerConnData=conn;
+  conn.on('open',()=>{statusEl.textContent='P2P: свързан ('+(host?'Хост':'Гост')+')';say('Мултиплеър стаята е свързана!')});
+  conn.on('close',()=>{statusEl.textContent='P2P: прекъснат'});
+  conn.on('error',()=>{statusEl.textContent='P2P: грешка във връзката'});
+  conn.on('data',msg=>{
+   if(!msg)return;
+   if(msg.type==='input'&&isHost){remoteInput=msg.in}
+   else if(msg.type==='snap'&&!isHost){
+    if(msg.li!==li)load(msg.li);
+    prog=msg.prog;score=msg.score;
+    msg.p.forEach((s,idx)=>{const q=P[idx];if(!q)return;q.pos.set(s.x,s.y,s.z);q.v.set(s.vx,s.vy,s.vz);q.yaw=s.yaw;q.face=s.face;q.dash=s.dash;q.on=s.on;q.cast=s.cast});
+   }
+  });
  };
  if(host){
-  bindChan(peerConn.createDataChannel('game',{ordered:false,maxRetransmits:1}));
-  peerConn.createOffer().then(o=>peerConn.setLocalDescription(o)).then(()=>{
-   const code=(roomCode||('IM'+Math.random().toString(36).slice(2,6))).toUpperCase();
-   document.getElementById('mp-room').value=code;
-   statusEl.textContent='Стая '+code+' (локален SDP готов)';
-   try{localStorage.setItem('im_offer_'+code,JSON.stringify(peerConn.localDescription))}catch(e){}
-  });
+  document.getElementById('mp-room').value=cleanCode;
+  peer=new Peer('iskra-mah-'+cleanCode,{config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}});
+  statusEl.textContent='Стая '+cleanCode+' (чака приятел)';
+  peer.on('open',()=>{statusEl.textContent='Стая '+cleanCode+' — дай кода на приятел';say('Стаята е готова! Код: '+cleanCode)});
+  peer.on('connection',bindConn);
+  peer.on('error',e=>{statusEl.textContent='Грешка: '+e.type;say('PeerJS грешка: '+e.type)});
  }else{
-  peerConn.ondatachannel=e=>bindChan(e.channel);
-  const code=(roomCode||'').toUpperCase();
-  let raw=null;try{raw=localStorage.getItem('im_offer_'+code)}catch(e){}
-  if(!raw){statusEl.textContent='Няма локална оферта за '+code;say('Въведи валиден код стая (на същото устройство/браузър за локален тест или сигналинг сървър за GitHub Pages).');return}
-  peerConn.setRemoteDescription(JSON.parse(raw)).then(()=>peerConn.createAnswer()).then(a=>peerConn.setLocalDescription(a)).then(()=>{
-   statusEl.textContent='Свързан към '+code;
-  });
+  if(!cleanCode){say('Въведи кода на стаята от хоста');return}
+  document.getElementById('mp-room').value=cleanCode;
+  peer=new Peer({config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}});
+  statusEl.textContent='Свързване към '+cleanCode+'...';
+  peer.on('open',()=>bindConn(peer.connect('iskra-mah-'+cleanCode,{reliable:false})));
+  peer.on('error',e=>{statusEl.textContent='Грешка: '+e.type;say('Неуспешно свързване: '+e.type)});
  }
 }
 function update(dt){
@@ -420,7 +419,7 @@ function update(dt){
  for(const w of walls){if(!w.open&&(w.test?w.test():w.pl.length>1?w.pl.every(stood):stood(w.pl[0]))){w.open=1;say('Пътят се отвори!');burst(V(0,w.y+2,w.z),0xb78bff,60,8)}
   if(w.open){w.m.position.y-=8*dt;w.m.userData.gone=w.m.position.y<=w.y-w.h/2}}
  for(const b of bridges){b.on=b.pl.some(stood)?.8:b.on-dt;b.tiles.forEach((t,i)=>{const w=b.on>0?1:.14;t.scale.x+=(w-t.scale.x)*Math.min(1,dt*(14-i*.7));t.visible=true;t.position.y=-.15+Math.sin(time*3+i*.6)*.04})}
- if(netMode==='mp'&&!isHost&&dataChan&&dataChan.readyState==='open'){
+ if(netMode==='mp'&&!isHost&&peerConnData&&peerConnData.open){
   const li2=gatherLocalInput(myRole);P[myRole].yaw=li2.yaw;
   P.forEach((p,i)=>anim(p,dt));
  }else{
@@ -486,7 +485,7 @@ document.getElementById('role-0').onclick=()=>{myRole=0;document.getElementById(
 document.getElementById('role-1').onclick=()=>{myRole=1;document.getElementById('role-1').className='active-mode';document.getElementById('role-0').className='sec'};
 document.getElementById('mp-host').onclick=()=>setupPeer(true,document.getElementById('mp-room').value.trim());
 document.getElementById('mp-join').onclick=()=>setupPeer(false,document.getElementById('mp-room').value.trim());
-document.getElementById('mp-leave').onclick=()=>{if(peerConn){peerConn.close();peerConn=null;dataChan=null}netMode='split';applyNetModeUI()};
+document.getElementById('mp-leave').onclick=()=>{if(peer){try{peer.destroy()}catch(e){}peer=null;peerConnData=null}netMode='split';applyNetModeUI()};
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
 applyNetModeUI();
 LV.forEach((L,n)=>{const b=document.createElement('button');b.textContent=(n+1)+'. '+L.n;b.style.cssText='font-size:15px;padding:10px 18px;margin:6px';b.onclick=()=>{
