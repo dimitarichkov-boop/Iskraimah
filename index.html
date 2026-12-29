@@ -255,15 +255,16 @@ function input(p,i,dt){if(NET.mode!='host'||i==NET.me)return local(p,i,dt);
 function snap(){return{t:'s',ri:NET.rx||0,li,seed:lvSeed,time,prog,score,msg:document.getElementById('msg').textContent,
  p:P.map(p=>[p.pos.x,p.pos.y,p.pos.z,p.v.x,p.v.y,p.v.z,p.face,p.on?1:0,p.cast?1:0,p.dash,p.flip,p.sq,p.turn||0]),
  b:bridges.map(b=>b.on),w:walls.map(w=>w.open),c:crates.map(c=>c.m.position.z),m:plats.filter(c=>c.from||c.cloud).map(c=>[c.k||0,c.x,c.y,c.z]),o:orbs.map(o=>o.userData.gone?1:0),x:sync.map(q=>q[0]())}}
-function apply(d){NET.ri=d.ri;if(d.seed!==lvSeed)load(d.li,d.seed);time=d.time;prog=d.prog;score=d.score;if(d.msg&&document.getElementById('msg').textContent!=d.msg)say(d.msg);
+function apply(d){NET.rt=performance.now();NET.ri=d.ri;if(d.seed!==lvSeed)load(d.li,d.seed);time=d.time;prog=d.prog;score=d.score;if(d.msg&&document.getElementById('msg').textContent!=d.msg)say(d.msg);
  d.p.forEach((a,i)=>{const p=P[i],far=!p.to||p.to.distanceTo(V(a[0],a[1],a[2]))>5;p.to=V(a[0],a[1],a[2]);if(far)p.pos.copy(p.to);p.v.set(a[3],a[4],a[5]);p.face=a[6];p.on=!!a[7];p.cast=!!a[8];p.dash=a[9];p.flip=a[10];p.sq=a[11];p.turn=a[12];if(a[7])p.safe.copy(p.to)});
  d.b.forEach((v,i)=>bridges[i].on=v);d.w.forEach((v,i)=>walls[i].open=v);d.c.forEach((v,i)=>crates[i].m.position.z=v);
  plats.filter(c=>c.from||c.cloud).forEach((c,i)=>{const[k,x,y,z]=d.m[i];c.k=k;c.x=c.g.position.x=x;c.y=c.g.position.y=y;c.z=c.g.position.z=z});
  d.o.forEach((v,i)=>{if(v){orbs[i].visible=false;orbs[i].userData.gone=true}});d.x.forEach((v,i)=>sync[i][1](v))}
 function sendInput(){const p=P[NET.me];if(!p)return;const o=local(p,NET.me,1/30);if(o.jump&&!NET.pj)NET.jc++;if(o.dash&&!NET.pd)NET.dc++;NET.pj=o.jump;NET.pd=o.dash;NET.now=o;
- if(NET.conn&&NET.conn.open){try{NET.conn.send({t:'i',ix:o.ix,iz:o.iz,j:o.jump,d:o.dash,c:o.cast,yaw:p.yaw,jc:NET.jc,dc:NET.dc});NET.sent=(NET.sent||0)+1}catch(e){NET.err=e.message}}else NET.err='каналът е затворен'}
+ const m={t:'i',ix:o.ix,iz:o.iz,j:o.jump,d:o.dash,c:o.cast,yaw:p.yaw,jc:NET.jc,dc:NET.dc},key=JSON.stringify(m);if(key==NET.last&&(NET.n=(NET.n||0)+1)%3)return;
+ if(NET.conn&&NET.conn.open){try{NET.conn.send(m);NET.last=key;NET.sent=(NET.sent||0)+1;NET.err=''}catch(e){NET.err=e.message}}else NET.err='каналът е затворен'}
 function guestFrame(dt){P.forEach(q=>{if(q.to)q.pos.lerp(q.to,1-Math.exp(-18*dt))})}
-function status(){const o=NET.now||{},keysOn=o.ix||o.iz||o.jump?'да':'не';return 'Натискане: '+keysOn+' · изпратени: '+(NET.sent||0)+' · домакинът получи: '+(NET.ri||0)+(NET.err?' · '+NET.err:'')}
+function status(){const o=NET.now||{},keysOn=o.ix||o.iz||o.jump?'да':'не';return 'Натискане: '+keysOn+' · изпратени: '+(NET.sent||0)+' · домакинът получи: '+(NET.ri||0)+' · вест преди '+((performance.now()-(NET.rt||0))/1000).toFixed(1)+' с'+(NET.err?' · '+NET.err:'')}
 function step(p,i,dt){
  const I=input(p,i,dt),{ix,iz}=I;let jump=I.jump,dash=I.dash;p.cast=I.cast;
  const m=V(ix,0,iz);if(m.length()>1)m.normalize();m.applyAxisAngle(V(0,1,0),p.yaw);const ab=LV[li].ab,q=P[1-i];
@@ -340,8 +341,9 @@ function update(dt){
  else if(near[0]||near[1])say('Изчакай приятеля си при портала')}
 load(0);const fit=()=>ren.setSize(innerWidth,innerHeight);fit();addEventListener("resize",fit);
 let last=performance.now();
+function sim(dt){if(NET.mode=='guest')guestFrame(dt);update(dt);if(NET.mode=='host'&&NET.conn&&NET.conn.open&&(NET.n=(NET.n||0)+1)%2==0&&!(NET.conn.dataChannel&&NET.conn.dataChannel.bufferedAmount>30000))NET.conn.send(snap())}
 function frame(now){
- const dt=Math.min(.033,(now-last)/1000);last=now;age+=dt;slow=slow*.96+dt*.04;if(age>3&&slow>.022&&pr>.75){pr-=.25;age=0;ren.setPixelRatio(pr);ren.setSize(innerWidth,innerHeight)}if(run){if(NET.mode=='guest')guestFrame(dt);update(dt);if(NET.mode=='host'&&NET.conn&&NET.conn.open&&(NET.n=(NET.n||0)+1)%2==0&&!(NET.conn.dataChannel&&NET.conn.dataChannel.bufferedAmount>30000))NET.conn.send(snap())}else{time+=dt;P.forEach(p=>anim(p,dt))}
+ const dt=Math.min(.033,(now-last)/1000);last=now;age+=dt;slow=slow*.96+dt*.04;if(age>3&&slow>.022&&pr>.75){pr-=.25;age=0;ren.setPixelRatio(pr);ren.setSize(innerWidth,innerHeight)}NET.raf=now;if(run)sim(dt);else{time+=dt;P.forEach(p=>anim(p,dt))}
  const W=innerWidth,H=innerHeight;ren.setScissorTest(true);
  const views2=NET.mode?[NET.me]:[0,1],vw=W/views2.length;views2.forEach((i,slot)=>{const p=P[i],c=p.cam,want=V(0,4.2,8.5).applyAxisAngle(V(0,1,0),p.yaw).add(p.pos);want.y=Math.max(want.y,p.safe.y);
   c.position.lerp(want,1-Math.exp(-7*dt));c.lookAt(p.pos.x,Math.max(p.pos.y,p.safe.y-4)+1.4,p.pos.z);
@@ -355,6 +357,9 @@ function frame(now){
  document.getElementById('a').textContent='Искра';document.getElementById('b').textContent='Мъх, светлинки: '+score+'/'+orbs.length;
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
+try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),33)'])));w.onmessage=()=>{const now=performance.now();
+ if(run&&NET.mode=='host'){if(now-NET.raf>150){const dt=Math.min(.05,(now-last)/1000);last=now;sim(dt)}
+  const r=NET.in;document.getElementById('stat').textContent='От партньора: '+(NET.rx||0)+' · движение: '+((r.ix||r.iz||r.j)?'да':'не')}}}catch(e){}
 window.__t={NET,get seed(){return lvSeed},get segsT(){return segs.map(s=>s.type).join('')},load,update,keys,P,say,get segs(){return segs},get prog(){return prog},get li(){return li},get plats(){return plats},get portal(){return portal},get crates(){return crates}};
 const $=id=>document.getElementById(id),net=t=>$('net').textContent=t;let pick=0;
 const btns=LV.map((L,n)=>{const b=document.createElement('button');b.textContent=(n+1)+'. '+L.n;b.onclick=()=>{pick=n;btns.forEach((o,k)=>o.style.background=k==n?'#8dffc0':'')};$('lv').append(b);return b});
