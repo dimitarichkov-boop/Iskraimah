@@ -21,8 +21,9 @@ input,select{font:700 16px Comfortaa,sans-serif;padding:8px 12px;border-radius:1
 #stick{left:calc(20px + env(safe-area-inset-left,0px));bottom:24px;width:130px;height:130px}#stick i{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:#fff9}
 #pad button{width:74px;height:74px;font:700 12px Comfortaa,sans-serif;right:20px;bottom:24px}#pad button[data-k=d]{right:104px}#pad button[data-k=c]{bottom:108px}
 canvas{touch-action:none}@media(pointer:coarse){#split,.pc{display:none}}
+#stat{position:fixed;top:8px;right:10px;font-size:12px;text-shadow:0 1px 4px #000;pointer-events:none}
 </style></head><body>
-<div id="line"></div><div class="h" id="a"></div><div class="h" id="b"></div><div id="msg"></div>
+<div id="line"></div><div class="h" id="a"></div><div class="h" id="b"></div><div id="msg"></div><div id="stat"></div>
 <div id="start"><h1>Искра и Мъх</h1>
 <p>Никой не минава сам. Изберете свят и начин на игра.</p><div id="lv"></div>
 <div><button id="split">Разделен екран на този компютър</button></div>
@@ -251,18 +252,18 @@ function local(p,i,dt){const online=NET.mode,K=c=>keys[c]?1:0,sets=online?[P[0].
 function input(p,i,dt){if(NET.mode!='host'||i==NET.me)return local(p,i,dt);
  const r=NET.in,o={ix:r.ix||0,iz:r.iz||0,jump:!!r.j,dash:!!r.d,cast:!!r.c};p.yaw=r.yaw||0;
  if(r.jc>(p.seenJ||0)){p.seenJ=r.jc;o.jump=true;p.jh=false}if(r.dc>(p.seenD||0)){p.seenD=r.dc;o.dash=true;p.dh=false}return o}
-function snap(){return{t:'s',li,seed:lvSeed,time,prog,score,msg:document.getElementById('msg').textContent,
+function snap(){return{t:'s',ri:NET.rx||0,li,seed:lvSeed,time,prog,score,msg:document.getElementById('msg').textContent,
  p:P.map(p=>[p.pos.x,p.pos.y,p.pos.z,p.v.x,p.v.y,p.v.z,p.face,p.on?1:0,p.cast?1:0,p.dash,p.flip,p.sq,p.turn||0]),
  b:bridges.map(b=>b.on),w:walls.map(w=>w.open),c:crates.map(c=>c.m.position.z),m:plats.filter(c=>c.from||c.cloud).map(c=>[c.k||0,c.x,c.y,c.z]),o:orbs.map(o=>o.userData.gone?1:0),x:sync.map(q=>q[0]())}}
-function apply(d){if(d.seed!==lvSeed)load(d.li,d.seed);time=d.time;prog=d.prog;score=d.score;if(d.msg&&document.getElementById('msg').textContent!=d.msg)say(d.msg);
+function apply(d){NET.ri=d.ri;if(d.seed!==lvSeed)load(d.li,d.seed);time=d.time;prog=d.prog;score=d.score;if(d.msg&&document.getElementById('msg').textContent!=d.msg)say(d.msg);
  d.p.forEach((a,i)=>{const p=P[i],far=!p.to||p.to.distanceTo(V(a[0],a[1],a[2]))>5;p.to=V(a[0],a[1],a[2]);if(far)p.pos.copy(p.to);p.v.set(a[3],a[4],a[5]);p.face=a[6];p.on=!!a[7];p.cast=!!a[8];p.dash=a[9];p.flip=a[10];p.sq=a[11];p.turn=a[12];if(a[7])p.safe.copy(p.to)});
  d.b.forEach((v,i)=>bridges[i].on=v);d.w.forEach((v,i)=>walls[i].open=v);d.c.forEach((v,i)=>crates[i].m.position.z=v);
  plats.filter(c=>c.from||c.cloud).forEach((c,i)=>{const[k,x,y,z]=d.m[i];c.k=k;c.x=c.g.position.x=x;c.y=c.g.position.y=y;c.z=c.g.position.z=z});
  d.o.forEach((v,i)=>{if(v){orbs[i].visible=false;orbs[i].userData.gone=true}});d.x.forEach((v,i)=>sync[i][1](v))}
-function guestFrame(dt){const p=P[NET.me],o=local(p,NET.me,dt);if(o.jump&&!NET.pj)NET.jc++;if(o.dash&&!NET.pd)NET.dc++;NET.pj=o.jump;NET.pd=o.dash;
- const m={t:'i',ix:o.ix,iz:o.iz,j:o.jump,d:o.dash,c:o.cast,yaw:p.yaw,jc:NET.jc,dc:NET.dc},key=JSON.stringify(m);
- if(NET.conn&&NET.conn.open&&(key!=NET.last||(NET.n=(NET.n||0)+1)%4==0)){NET.conn.send(m);NET.last=key}
- P.forEach(q=>{if(q.to)q.pos.lerp(q.to,1-Math.exp(-18*dt))})}
+function sendInput(){const p=P[NET.me];if(!p)return;const o=local(p,NET.me,1/30);if(o.jump&&!NET.pj)NET.jc++;if(o.dash&&!NET.pd)NET.dc++;NET.pj=o.jump;NET.pd=o.dash;NET.now=o;
+ if(NET.conn&&NET.conn.open){try{NET.conn.send({t:'i',ix:o.ix,iz:o.iz,j:o.jump,d:o.dash,c:o.cast,yaw:p.yaw,jc:NET.jc,dc:NET.dc});NET.sent=(NET.sent||0)+1}catch(e){NET.err=e.message}}else NET.err='каналът е затворен'}
+function guestFrame(dt){P.forEach(q=>{if(q.to)q.pos.lerp(q.to,1-Math.exp(-18*dt))})}
+function status(){const o=NET.now||{},keysOn=o.ix||o.iz||o.jump?'да':'не';return 'Натискане: '+keysOn+' · изпратени: '+(NET.sent||0)+' · домакинът получи: '+(NET.ri||0)+(NET.err?' · '+NET.err:'')}
 function step(p,i,dt){
  const I=input(p,i,dt),{ix,iz}=I;let jump=I.jump,dash=I.dash;p.cast=I.cast;
  const m=V(ix,0,iz);if(m.length()>1)m.normalize();m.applyAxisAngle(V(0,1,0),p.yaw);const ab=LV[li].ab,q=P[1-i];
@@ -357,7 +358,7 @@ requestAnimationFrame(frame);
 window.__t={NET,get seed(){return lvSeed},get segsT(){return segs.map(s=>s.type).join('')},load,update,keys,P,say,get segs(){return segs},get prog(){return prog},get li(){return li},get plats(){return plats},get portal(){return portal},get crates(){return crates}};
 const $=id=>document.getElementById(id),net=t=>$('net').textContent=t;let pick=0;
 const btns=LV.map((L,n)=>{const b=document.createElement('button');b.textContent=(n+1)+'. '+L.n;b.onclick=()=>{pick=n;btns.forEach((o,k)=>o.style.background=k==n?'#8dffc0':'')};$('lv').append(b);return b});
-function begin(){$('start').style.display='none';run=true;if(NET.mode){$('line').style.display='none';$('a').style.display=NET.me?'none':'';$('b').style.left=NET.me?'14px':'';$('b').style.top=NET.me?'':'40px'}
+function begin(){try{document.activeElement&&document.activeElement.blur();window.focus()}catch(e){}$('start').style.display='none';run=true;if(NET.mode){$('line').style.display='none';$('a').style.display=NET.me?'none':'';$('b').style.left=NET.me?'14px':'';$('b').style.top=NET.me?'':'40px'}
  if(coarse){$('pad').style.display='block';try{document.documentElement.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}}}
 $('split').onclick=()=>{load(pick);begin()};
 function peerFail(e){net(e&&e.type=='peer-unavailable'?'Няма стая с този код.':'Неуспешна връзка ('+(e&&e.type||'грешка')+'). Онлайн режимът работи от GitHub Pages, не от прегледа в чата.')}
@@ -366,15 +367,16 @@ $('host').onclick=()=>{if(!window.Peer)return peerFail();if(NET.peer)NET.peer.de
  const code=Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');net('Създаване на стая...');
  const peer=NET.peer=new Peer('iskramah-'+code);peer.on('error',peerFail);
  peer.on('open',()=>{const link=location.href.split('?')[0]+'?join='+code;net('Код на стаята: '+code+'  •  Изпратете на партньора: '+link+'  •  Изчакване...')});
- peer.on('connection',c=>{if(NET.conn){c.on('open',()=>c.close());return}NET.conn=c;c.on('open',()=>{NET.mode='host';NET.me=+$('who').value;load(pick);c.send({t:'hello',me:1-NET.me});c.send(snap());begin()});c.on('data',d=>{if(d&&d.t=='i')NET.in=d});c.on('close',lost)})};
+ peer.on('connection',c=>{if(NET.conn){c.on('open',()=>c.close());return}NET.conn=c;c.on('open',()=>{NET.mode='host';NET.me=+$('who').value;load(pick);c.send({t:'hello',me:1-NET.me});c.send(snap());begin()});c.on('data',d=>{if(d&&d.t=='i'){NET.in=d;NET.rx=(NET.rx||0)+1}});c.on('close',lost)})};
 $('join').onclick=()=>{if(!window.Peer)return peerFail();const code=$('code').value.trim().toUpperCase();if(!code)return net('Въведете кода на стаята.');if(NET.peer)NET.peer.destroy();net('Свързване...');
  const peer=NET.peer=new Peer();peer.on('error',peerFail);
  peer.on('open',()=>{const c=NET.conn=peer.connect('iskramah-'+code,{reliable:true,serialization:'json'});c.on('close',lost);
-  c.on('data',d=>{if(d.t=='hello'){NET.mode='guest';NET.me=d.me;begin()}else if(d.t=='s'&&NET.mode=='guest')apply(d)});
+  c.on('data',d=>{if(d.t=='hello'){NET.mode='guest';NET.me=d.me;begin();clearInterval(NET.timer);NET.timer=setInterval(()=>{sendInput();$('stat').textContent=status()},33)}else if(d.t=='s'&&NET.mode=='guest')apply(d)});
   setTimeout(()=>{if(!NET.mode)net('Няма връзка. Проверете кода; някои мрежи блокират директната връзка.')},20000)})};
 const q=(location.search||'').match(/join=(\w+)/);if(q)$('code').value=q[1];
 {const st=$('stick'),knob=st.firstElementChild||{style:{}};let sid=null;
  const move=e=>{const r=st.getBoundingClientRect(),x=(e.clientX-r.left-65)/45,y=(e.clientY-r.top-65)/45,l=Math.max(1,Math.hypot(x,y));touch.x=x/l;touch.y=y/l;knob.style.transform=`translate(${touch.x*35}px,${touch.y*35}px)`};
+ const tm=e=>{e.preventDefault();move(e.targetTouches[0])},te=()=>{touch.x=touch.y=0;knob.style.transform=''};if(st.addEventListener){st.addEventListener('touchstart',tm,{passive:false});st.addEventListener('touchmove',tm,{passive:false});st.addEventListener('touchend',te);st.addEventListener('touchcancel',te)}
  st.onpointerdown=e=>{sid=e.pointerId;st.setPointerCapture(sid);move(e)};st.onpointermove=e=>{if(e.pointerId==sid)move(e)};st.onpointerup=st.onpointercancel=()=>{sid=null;touch.x=touch.y=0;knob.style.transform=''};
  document.querySelectorAll&&document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.k;b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);touch[k]=1};b.onpointerup=b.onpointercancel=()=>touch[k]=0});
  let cid=null,cx=0;ren.domElement.onpointerdown=e=>{if(coarse){cid=e.pointerId;cx=e.clientX}};ren.domElement.onpointermove=e=>{if(e.pointerId==cid){P[NET.mode?NET.me:1].yaw-=(e.clientX-cx)*.006;cx=e.clientX}};ren.domElement.onpointerup=ren.domElement.onpointercancel=()=>cid=null}
