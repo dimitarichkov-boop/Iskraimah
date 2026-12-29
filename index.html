@@ -79,7 +79,7 @@ button.active-mode{background:#8dffc0;color:#142430;border-color:#8dffc0}
 <script>
 const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z),R=(a,b)=>a+Math.random()*(b-a);
 const isAndroid=/Android/i.test(navigator.userAgent)||('ontouchstart' in window && Math.min(innerWidth,innerHeight)<900 && !matchMedia('(pointer:fine)').matches);
-let netMode='split',myRole=0,peer=null,peerConnData=null,isHost=false,netSeq=0,lastNetSend=0,remoteInput=null,netTargets=[null,null];
+let netMode='split',myRole=0,peer=null,peerConnData=null,isHost=false,netSeq=0,lastNetSend=0,remoteInput=null,netTargets=[null,null],lastRemoteInputAt=0,lastSnapSeq=0;
 function applyNetModeUI(){
  document.body.classList.toggle('mp-mode',netMode==='mp');
  document.getElementById('mp-bar').style.display=(run&&netMode==='mp')?'flex':'none';
@@ -214,7 +214,7 @@ function wall(y,z,h){const w={y,z,h,open:0,m:mesh(box(36,h,.4),mat(0xb78bff,.5,.
 function bake(root,skip){root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert(),list=[];
  (function walk(o){if(o!==root&&skip&&skip.has(o))return;if(o.isMesh&&!o.isInstancedMesh&&!o.material.transparent)list.push(o);o.children.forEach(walk)})(root);
  const B=[[[],[],[]],[[],[],[]]],m=new T.Matrix4();
- for(const o of list){const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(m.multiplyMatrices(inv,o.matrixWorld));const t=B[o.material.emissiveIntensity>.1&&o.material.emissive.getHex()?1:0],P0=g.attributes.position.array,N=g.attributes.normal.array,C=o.material.vertexColors&&g.attributes.color,c=o.material.color;
+ for(const o of list){const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(m.multiplyMatrices(inv,o.matrixWorld));const t=B[o.material.emissiveIntensity>.1&&o.material.emissive.getHex()?1:0],P0=g.attributes.position.array,N=g.attributes.normal.array,C=o.material.vertexColors&&o.attributes.color,c=o.material.color;
   for(let i=0;i<P0.length;i++){t[0].push(P0[i]);t[1].push(N[i]);t[2].push(C?C.array[i]:i%3==0?c.r:i%3==1?c.g:c.b)}}
  list.forEach(o=>o.parent.remove(o));
  B.forEach(([p,n,c],k)=>{if(!p.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));
@@ -301,8 +301,8 @@ function step(p,i,dt){
   p.yaw+=ts.yaw*2.4*dt;
   jump=jump||ts.jump;dash=dash||ts.dash;p.cast=p.cast||ts.cast;
  }
- if(netMode==='mp'&&i!==myRole&&remoteInput){
-  const ri=remoteInput;ix=ri.ix;iz=ri.iz;p.yaw=ri.yaw;jump=ri.jump;dash=ri.dash;p.cast=ri.cast;
+ if(netMode==='mp'&&i!==myRole&&remoteInput&&(performance.now()-lastRemoteInputAt)<250){
+  const ri=remoteInput;ix=ri.ix;iz=ri.iz;jump=ri.jump;dash=ri.dash;p.cast=ri.cast;
  }
  const m=V(ix,0,iz);if(m.length()>1)m.normalize();m.applyAxisAngle(V(0,1,0),p.yaw);const ab=LV[li].ab,q=P[1-i];
  if(ab=='cloud'&&p.cast&&p.on){let c=p.cl,bd=40;if(!c)for(const s of plats)if(s.cloud&&s.g.userData.c==prog&&p.ground!==s){const d=Math.abs(s.z-p.pos.z);if(d<bd){bd=d;c=s}}p.cl=c;
@@ -362,9 +362,9 @@ function sendNetState(){
  const now=performance.now();if(now-lastNetSend<33)return;lastNetSend=now;
  if(isHost){
   peerConnData.send({type:'snap',seq:++netSeq,li,prog,score,
-   p:P.map(q=>({x:q.pos.x,y:q.pos.y,z:q.pos.z,vx:q.v.x,vy:q.v.y,vz:q.v.z,yaw:q.yaw,face:q.face,dash:q.dash,on:q.on,cast:q.cast}))});
+   p:P.map(q=>({x:q.pos.x,y:q.pos.y,z:q.pos.z,vx:q.v.x,vy:q.v.y,vz:q.v.z,yaw:q.yaw,face:q.face,dash:q.dash,on:q.on,cast:q.cast,sx:q.safe.x,sy:q.safe.y,sz:q.safe.z}))});
  }else{
-  peerConnData.send({type:'input',role:myRole,in:gatherLocalInput(myRole)});
+  peerConnData.send({type:'input',seq:++netSeq,role:myRole,in:gatherLocalInput(myRole)});
  }
 }
 function setupPeer(host,roomCode){
@@ -380,14 +380,18 @@ function setupPeer(host,roomCode){
   conn.on('error',()=>{statusEl.textContent='P2P: грешка във връзката'});
   conn.on('data',msg=>{
    if(!msg)return;
-   if(msg.type==='input'&&isHost){remoteInput=msg.in}
+   if(msg.type==='input'&&isHost){remoteInput=msg.in;lastRemoteInputAt=performance.now()}
    else if(msg.type==='snap'&&!isHost){
+    if(msg.seq&&msg.seq<=lastSnapSeq)return;
+    lastSnapSeq=msg.seq||0;
     if(msg.li!==li){load(msg.li);netTargets=[null,null]}
     prog=msg.prog;score=msg.score;
     msg.p.forEach((s,idx)=>{
      const q=P[idx];if(!q)return;
+     if(s.sx!=null)q.safe.set(s.sx,s.sy,s.sz);
      netTargets[idx]={pos:V(s.x,s.y,s.z),v:V(s.vx,s.vy,s.vz),yaw:s.yaw,face:s.face,dash:s.dash,on:s.on,cast:s.cast,t:performance.now()};
-     if(!q.pos.lengthSq()||q.pos.distanceTo(netTargets[idx].pos)>6){q.pos.copy(netTargets[idx].pos);q.v.copy(netTargets[idx].v);q.face=s.face}
+     const dist=q.pos.distanceTo(netTargets[idx].pos);
+     if(!q.pos.lengthSq()||dist>10){q.pos.copy(netTargets[idx].pos);q.v.copy(netTargets[idx].v);q.face=s.face}
     });
    }
   });
@@ -434,14 +438,18 @@ function update(dt){
   P.forEach((p,i)=>{
    const nt=netTargets[i];
    if(nt){
-    const blend=i===myRole?Math.min(1,dt*6):Math.min(1,dt*14);
     const pred=nt.pos.clone().addScaledVector(nt.v,Math.min(.08,(performance.now()-nt.t)/1000));
-    if(p.pos.distanceTo(pred)>4.5){p.pos.copy(pred)}else{p.pos.lerp(pred,blend)}
-    p.v.lerp(nt.v,blend);
     if(i!==myRole){
+     const blend=Math.min(1,dt*14);
+     if(p.pos.distanceTo(pred)>6){p.pos.copy(pred)}else{p.pos.lerp(pred,blend)}
+     p.v.lerp(nt.v,blend);
      const df=Math.atan2(Math.sin(nt.face-p.face),Math.cos(nt.face-p.face));
      p.face+=df*blend;p.yaw=nt.yaw;p.dash=nt.dash;p.on=nt.on;p.cast=nt.cast;
-    }else{p.dash=nt.dash;p.on=nt.on;p.cast=nt.cast}
+    }else{
+     if(p.pos.distanceTo(pred)>10){p.pos.copy(pred)}
+     else{p.pos.y+=(pred.y-p.pos.y)*Math.min(1,dt*12)}
+     p.dash=nt.dash;p.on=nt.on;p.cast=nt.cast;
+    }
    }
    anim(p,dt);
   });
