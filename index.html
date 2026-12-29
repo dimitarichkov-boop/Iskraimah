@@ -79,7 +79,7 @@ button.active-mode{background:#8dffc0;color:#142430;border-color:#8dffc0}
 <script>
 const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z),R=(a,b)=>a+Math.random()*(b-a);
 const isAndroid=/Android/i.test(navigator.userAgent)||('ontouchstart' in window && Math.min(innerWidth,innerHeight)<900 && !matchMedia('(pointer:fine)').matches);
-let netMode='split',myRole=0,peer=null,peerConnData=null,isHost=false,netSeq=0,lastNetSend=0,remoteInput=null;
+let netMode='split',myRole=0,peer=null,peerConnData=null,isHost=false,netSeq=0,lastNetSend=0,remoteInput=null,netTargets=[null,null];
 function applyNetModeUI(){
  document.body.classList.toggle('mp-mode',netMode==='mp');
  document.getElementById('mp-bar').style.display=(run&&netMode==='mp')?'flex':'none';
@@ -359,7 +359,7 @@ function gatherLocalInput(i){
 }
 function sendNetState(){
  if(!peerConnData||!peerConnData.open)return;
- const now=performance.now();if(now-lastNetSend<55)return;lastNetSend=now;
+ const now=performance.now();if(now-lastNetSend<33)return;lastNetSend=now;
  if(isHost){
   peerConnData.send({type:'snap',seq:++netSeq,li,prog,score,
    p:P.map(q=>({x:q.pos.x,y:q.pos.y,z:q.pos.z,vx:q.v.x,vy:q.v.y,vz:q.v.z,yaw:q.yaw,face:q.face,dash:q.dash,on:q.on,cast:q.cast}))});
@@ -382,9 +382,13 @@ function setupPeer(host,roomCode){
    if(!msg)return;
    if(msg.type==='input'&&isHost){remoteInput=msg.in}
    else if(msg.type==='snap'&&!isHost){
-    if(msg.li!==li)load(msg.li);
+    if(msg.li!==li){load(msg.li);netTargets=[null,null]}
     prog=msg.prog;score=msg.score;
-    msg.p.forEach((s,idx)=>{const q=P[idx];if(!q)return;q.pos.set(s.x,s.y,s.z);q.v.set(s.vx,s.vy,s.vz);q.yaw=s.yaw;q.face=s.face;q.dash=s.dash;q.on=s.on;q.cast=s.cast});
+    msg.p.forEach((s,idx)=>{
+     const q=P[idx];if(!q)return;
+     netTargets[idx]={pos:V(s.x,s.y,s.z),v:V(s.vx,s.vy,s.vz),yaw:s.yaw,face:s.face,dash:s.dash,on:s.on,cast:s.cast,t:performance.now()};
+     if(!q.pos.lengthSq()||q.pos.distanceTo(netTargets[idx].pos)>6){q.pos.copy(netTargets[idx].pos);q.v.copy(netTargets[idx].v);q.face=s.face}
+    });
    }
   });
  };
@@ -400,7 +404,7 @@ function setupPeer(host,roomCode){
   document.getElementById('mp-room').value=cleanCode;
   peer=new Peer({config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}});
   statusEl.textContent='Свързване към '+cleanCode+'...';
-  peer.on('open',()=>bindConn(peer.connect('iskra-mah-'+cleanCode,{reliable:false})));
+  peer.on('open',()=>bindConn(peer.connect('iskra-mah-'+cleanCode,{reliable:true})));
   peer.on('error',e=>{statusEl.textContent='Грешка: '+e.type;say('Неуспешно свързване: '+e.type)});
  }
 }
@@ -420,8 +424,27 @@ function update(dt){
   if(w.open){w.m.position.y-=8*dt;w.m.userData.gone=w.m.position.y<=w.y-w.h/2}}
  for(const b of bridges){b.on=b.pl.some(stood)?.8:b.on-dt;b.tiles.forEach((t,i)=>{const w=b.on>0?1:.14;t.scale.x+=(w-t.scale.x)*Math.min(1,dt*(14-i*.7));t.visible=true;t.position.y=-.15+Math.sin(time*3+i*.6)*.04})}
  if(netMode==='mp'&&!isHost&&peerConnData&&peerConnData.open){
-  const li2=gatherLocalInput(myRole);P[myRole].yaw=li2.yaw;
-  P.forEach((p,i)=>anim(p,dt));
+  const li2=gatherLocalInput(myRole);
+  const me=P[myRole];
+  const m=V(li2.ix,0,li2.iz);if(m.length()>1)m.normalize();m.applyAxisAngle(V(0,1,0),li2.yaw);
+  me.yaw=li2.yaw;
+  me.v.x=m.x*8;me.v.z=m.z*8;
+  if(m.length()>.1){const t=Math.atan2(-m.x,-m.z),df=Math.atan2(Math.sin(t-me.face),Math.cos(t-me.face));me.face+=df*Math.min(1,14*dt);me.turn=df}else me.turn=0;
+  me.pos.x+=me.v.x*dt;me.pos.z+=me.v.z*dt;
+  P.forEach((p,i)=>{
+   const nt=netTargets[i];
+   if(nt){
+    const blend=i===myRole?Math.min(1,dt*6):Math.min(1,dt*14);
+    const pred=nt.pos.clone().addScaledVector(nt.v,Math.min(.08,(performance.now()-nt.t)/1000));
+    if(p.pos.distanceTo(pred)>4.5){p.pos.copy(pred)}else{p.pos.lerp(pred,blend)}
+    p.v.lerp(nt.v,blend);
+    if(i!==myRole){
+     const df=Math.atan2(Math.sin(nt.face-p.face),Math.cos(nt.face-p.face));
+     p.face+=df*blend;p.yaw=nt.yaw;p.dash=nt.dash;p.on=nt.on;p.cast=nt.cast;
+    }else{p.dash=nt.dash;p.on=nt.on;p.cast=nt.cast}
+   }
+   anim(p,dt);
+  });
  }else{
   P.forEach((p,i)=>step(p,i,dt));
  }
