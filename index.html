@@ -163,13 +163,7 @@ function makeChar(i){
   o.material=o.material.clone();
   o.material.roughness=.92;o.material.metalness=0;
   if(o.material.map){o.material.emissiveMap=o.material.map;
-   o.material.emissive=new T.Color(0x5a5a5a)}
-  const rim=new T.Color(i?0x8dffc0:0xffc46b);
-  o.material.onBeforeCompile=h=>{h.uniforms.rim={value:rim};
-   h.fragmentShader='uniform vec3 rim;\n'+h.fragmentShader.replace(
-    '#include <tonemapping_fragment>',
-    'gl_FragColor.rgb+=rim*pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.5)*.35;\n#include <tonemapping_fragment>')};
-  o.material.customProgramCacheKey=()=>'charrim'+i}});
+   o.material.emissive=new T.Color(0x383838)}}});
  const g=new T.Group();g.add(model);S.add(g);
  const mixer=new T.AnimationMixer(model),actions={};
  for(const clip of CHAR[i].animations){
@@ -200,14 +194,7 @@ function animChar(p,dt){
  h.g.position.copy(p.pos);
  h.g.rotation.order='YXZ';
  h.g.rotation.y=p.face+Math.PI; // model faces +Z, game heroes face -Z
- // lean into slopes instead of staying upright while the ground falls away
- let tilt=0;
- if(p.ground&&p.ground.h){
-  const dz=.6,slope=(p.ground.h(p.pos.z+dz)-p.ground.h(p.pos.z-dz))/(2*dz);
-  const along=slope*-Math.cos(p.face);
-  tilt=Math.max(-.32,Math.min(.32,-Math.atan(along)*.55))}
- p.tilt=((p.tilt||0)+(tilt-(p.tilt||0))*Math.min(1,10*dt));
- h.g.rotation.x=p.on||p.airT<.4?p.tilt:0;
+ h.g.rotation.x=0;
  p.animLock=Math.max(0,(p.animLock||0)-dt);
  const landed=p.on&&!p.wasOn,leftGround=!p.on&&p.wasOn;
  // flip is a one-shot trigger: decay it here (the old procedural anim did),
@@ -237,8 +224,8 @@ function animChar(p,dt){
  if(a){
   // match stride frequency to ground speed (game max speed is 8 u/s,
   // character is ~2.05 tall): Run clip matches ~5.2 u/s at timeScale 1
-  a.timeScale=h.cur==='Run'?Math.min(1.9,Math.max(.9,sp/5.15))
-   :h.cur==='Walk'?Math.min(1.8,Math.max(.75,sp/2.55))
+  a.timeScale=h.cur==='Run'?Math.min(1.6,Math.max(.8,sp/6.1))
+   :h.cur==='Walk'?Math.min(1.5,Math.max(.7,sp/3.0))
    :h.cur==='Jump_InPlace'||h.cur==='DoubleJump_Flip'?1.2
    :h.cur==='Dash'?1.3:h.cur==='Push'?1.15:1}
  p.wasOn=p.on;
