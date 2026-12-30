@@ -287,7 +287,11 @@ function clockTower(L){
  const face=mesh(cyl(3,3,.2,32),mat(0xfff1d0,.2),S,0,18,-66.4);face.rotation.x=1.571;
  const hand=(len,c,z)=>{const g=new T.Group();g.position.set(0,18,z);S.add(g);mesh(box(.22,len,.08),mat(c,.5),g,0,len/2);return g};
  for(let n=0;n<12;n++){const a=n*.5236;mesh(box(.15,n?.35:.8,.05),mat(0x3b2314),S,Math.sin(a)*2.6,18+Math.cos(a)*2.6,-66.25).rotation.z=-a}
- const hs=[hand(2.4,HC[0],-66.15),hand(1.6,HC[1],-66.05)],q=[plate(0,-4,14,-59),plate(1,4,14,-59)];
+ const hs=[hand(2.4,HC[0],-66.15),hand(1.6,HC[1],-66.05)],q=[plate(0,-4,14,-59),plate(1,4,14,-59)],ct=[0,0];
+ tasks.push(()=>{if(NET.mode=='guest')return;q.forEach((p,n)=>{
+  if(stood(p)){ct[n]+=dtG;if(ct[n]>=.5){ct[n]=0;now[n]=(now[n]+1)%12;hs[n].rotation.z=-now[n]*.5236;burst(p.m.position,HC[n],8,2)}}
+  else ct[n]=0})});
+ sync.push([()=>[...now],v=>{now[0]=v[0];now[1]=v[1];hs.forEach((h,n)=>h.rotation.z=-now[n]*.5236)}]);
  // чертежи на пода на високи площадки: отдолу не се виждат
  [-1,1].forEach((side,n)=>{const owner=1-n;
   [0,1,2].forEach(k=>slab(side*(9.5+k*4),16+k*2,-56,2.6,2.6,'',k%2?wood:brass));slab(side*23,22,-56,7,7,'',brick);
@@ -377,7 +381,7 @@ function build(n){blocks=[];sync=[];document.querySelectorAll('.task').forEach(e
    sync.push([()=>[cr.map(c=>c.lit),g.position.x,g.position.z],v=>{cr.forEach((c,i)=>{if(v[0][i]&&!c.lit){c.lit=1;c.m.material=mat(0x7dff7a,1)}});g.position.x=v[1];g.position.z=v[2]}]);
    w.test=()=>cr.every(c=>c.lit)}
   const holds=q=>!!P[q.o].cast&&stood(q);
-  if(type=='V'){const c=island(0,y,z-2.5,5,5,L,1);c.from=[y,z-2.5];c.to=[ny,z-2.5];c.k=0;c.down=4;const q1=plate(1,-5,y,z+2),q2=plate(0,-5,ny,z-gap-2.5);c.pl=[q1,q2];var pls=c.pl;c.held=()=>holds(q1)||holds(q2);
+  if(type=='V'){const c=island(0,y,z-2.5,5,5,L,1);c.from=[y,z-2.5];c.to=[ny,z-2.5];c.k=0;c.down=4;const q1=plate(1,-5,y,z+2),q2=plate(0,-5,ny,z-gap-2.5);c.pl=[q1,q2];var pls=c.pl;
    c.g.children.forEach(m=>m.visible=false);mesh(cyl(2.9,2.5,.35,9),mat(0x5fae55,.25),c.g,0,-.2);for(let k=0;k<4;k++)tube([[Math.cos(k*1.6)*1.4,-.3,Math.sin(k*1.6)*1.4],[Math.cos(k*1.6+2)*.8,-3.5,Math.sin(k*1.6+2)*.8],[0,-7,0]],.22,mat(0x3f8a45),c.g);for(const q of[q1,q2])mesh(ball(.45),mat(L.c[q.o],.5),S,q.x-1.6,q.y+.4,q.z)}
   if(type=='F'){const q1=plate(0,-4,y,z+2),q2=plate(1,-4,y,z-gap-2.5),bloom=()=>holds(q1)||holds(q2);var pls=[q1,q2];
    [4.5,12,19.5].forEach((dz,n)=>{const g=new T.Group();g.position.set(0,y,z-dz);S.add(g);for(let k=0;k<8;k++){const m=mesh(ball(.95),mat(L.c[n],.35),g,Math.cos(k*.785)*1.5,-.3,Math.sin(k*.785)*1.5);m.scale.set(1,.22,.65);m.rotation.y=-k*.785}mesh(cyl(1.2,1,.3,16),mat(0xffe27a,.5),g,0,-.17);tube([[0,-.3,0],[.6,-4,.4],[0,-9,0]],.25,mat(0x3f8a45),g);
