@@ -214,7 +214,7 @@ function animChar(p,dt){
  if(p.animLock<=0){
   if(!p.on&&!briefAir)h.play(p.v.y<-9?'Fall':'Jump_InPlace');
   else if(p.cast)h.play('Wave');
-  else if(p.push&&sp>.4)h.play('Push');
+  else if(p.push&&sp>.4&&crates.some(c=>Math.abs(p.pos.x-c.m.position.x)<2.2&&Math.abs(p.pos.z-c.m.position.z)<2.2))h.play('Push');
   else if(sp>3.6)h.play('Run');
   else if(sp>.5)h.play('Walk');
   else h.play(run&&p.idleT>10?'AFK_Idle':'Idle_Bouncy')}
