@@ -157,7 +157,19 @@ const ONCE_CLIPS={Jump:1,Jump_InPlace:1,DoubleJump_Flip:1,Dash:1,Land:1,
 function makeChar(i){
  const model=T.SkeletonUtils.clone(CHAR[i].scene);
  model.scale.setScalar(2.05); // model is 1.0 tall, game heroes are ~2.1
- model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
+ model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;
+  // Tripo textures have baked-in lighting; lift shadows and soften contrast
+  // so the heroes sit in the game's pastel lighting instead of looking pasted on
+  o.material=o.material.clone();
+  o.material.roughness=.92;o.material.metalness=0;
+  if(o.material.map){o.material.emissiveMap=o.material.map;
+   o.material.emissive=new T.Color(0x5a5a5a)}
+  const rim=new T.Color(i?0x8dffc0:0xffc46b);
+  o.material.onBeforeCompile=h=>{h.uniforms.rim={value:rim};
+   h.fragmentShader='uniform vec3 rim;\n'+h.fragmentShader.replace(
+    '#include <tonemapping_fragment>',
+    'gl_FragColor.rgb+=rim*pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.5)*.35;\n#include <tonemapping_fragment>')};
+  o.material.customProgramCacheKey=()=>'charrim'+i}});
  const g=new T.Group();g.add(model);S.add(g);
  const mixer=new T.AnimationMixer(model),actions={};
  for(const clip of CHAR[i].animations){
@@ -186,7 +198,16 @@ if(T.GLTFLoader)CHAR_URLS.forEach((url,i)=>{
 function animChar(p,dt){
  const h=p.h,sp=Math.hypot(p.v.x,p.v.z);
  h.g.position.copy(p.pos);
+ h.g.rotation.order='YXZ';
  h.g.rotation.y=p.face+Math.PI; // model faces +Z, game heroes face -Z
+ // lean into slopes instead of staying upright while the ground falls away
+ let tilt=0;
+ if(p.ground&&p.ground.h){
+  const dz=.6,slope=(p.ground.h(p.pos.z+dz)-p.ground.h(p.pos.z-dz))/(2*dz);
+  const along=slope*-Math.cos(p.face);
+  tilt=Math.max(-.32,Math.min(.32,-Math.atan(along)*.55))}
+ p.tilt=((p.tilt||0)+(tilt-(p.tilt||0))*Math.min(1,10*dt));
+ h.g.rotation.x=p.on||p.airT<.4?p.tilt:0;
  p.animLock=Math.max(0,(p.animLock||0)-dt);
  const landed=p.on&&!p.wasOn,leftGround=!p.on&&p.wasOn;
  // flip is a one-shot trigger: decay it here (the old procedural anim did),
@@ -202,9 +223,9 @@ function animChar(p,dt){
  // few frames at a time -- keep the run cycle instead of flashing Fall
  p.airT=p.on?0:(p.airT||0)+dt;
  p.fallV=p.on?0:Math.min(p.fallV||0,p.v.y);
- const briefAir=!p.on&&p.airT<.28&&p.v.y>-7&&sp>1.5;
+ const briefAir=!p.on&&p.airT<.65&&p.v.y>-12&&sp>1.5;
  if(p.animLock<=0){
-  if(!p.on&&!briefAir)h.play(p.v.y<-4.5?'Fall':'Jump_InPlace');
+  if(!p.on&&!briefAir)h.play(p.v.y<-9?'Fall':'Jump_InPlace');
   else if(p.cast)h.play('Wave');
   else if(p.push&&sp>.4)h.play('Push');
   else if(sp>3.6)h.play('Run');
