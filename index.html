@@ -246,7 +246,7 @@ function wall(y,z,h){const w={y,z,h,open:0,m:mesh(box(36,h,.4),mat(0xb78bff,.5,.
 function bake(root,skip){root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert(),list=[];
  (function walk(o){if(o!==root&&skip&&skip.has(o))return;if(o.isMesh&&!o.isInstancedMesh&&!o.material.transparent)list.push(o);o.children.forEach(walk)})(root);
  const B=[[[],[],[]],[[],[],[]]],m=new T.Matrix4();
- for(const o of list){const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(m.multiplyMatrices(inv,o.matrixWorld));const t=B[o.material.emissiveIntensity>.1&&o.material.emissive.getHex()?1:0],P0=g.attributes.position.array,N=g.attributes.normal.array,C=o.material.vertexColors&&g.attributes.color,c=o.material.color;
+ for(const o of list){const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(m.multiplyMatrices(inv,o.matrixWorld));const t=B[o.material.emissiveIntensity>.1&&o.material.emissive.getHex()?1:0],P0=g.attributes.position.array,N=g.attributes.normal.array,C=o.material.vertexColors&&o.attributes.color,c=o.material.color;
   for(let i=0;i<P0.length;i++){t[0].push(P0[i]);t[1].push(N[i]);t[2].push(C?C.array[i]:i%3==0?c.r:i%3==1?c.g:c.b)}}
  list.forEach(o=>o.parent.remove(o));
  B.forEach(([p,n,c],k)=>{if(!p.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));
@@ -263,6 +263,7 @@ function build(n){sync=[];
  light=new T.DirectionalLight(L.sun,.65);light.castShadow=true;light.shadow.mapSize.set(1024,1024);light.shadow.bias=-.001;
  Object.assign(light.shadow.camera,{left:-22,right:22,top:22,bottom:-22,far:80});S.add(light,light.target);
  let z=0,y=0;
+if(li==4)[z,y]=clockTower(L);else
  ['s',...(L.ab=='garden'?[...L.p.slice(1)]:shuffle([...L.p.slice(1)]))].forEach(type=>{const n0=S.children.length;
   let rmp;if(type!='s'){rmp=ramp(y,z,y>10?-4:y<-4?4:(Math.random()<.5?-1:1)*R(2.5,4.5),(Math.random()<.5?-1:1)*R(5,8),L);y=rmp.y;z=rmp.z;island(0,y,z-4,14,8,L);z-=8}
   const len='wtqoeT'.includes(type)?20:14,gap={g:4.5,b:24,m:24,l:5,f:24,k:24,h:24,c:24,i:24,V:5,F:24,L:34}[type]||0,a=own,b=1-a;
@@ -495,4 +496,4 @@ const q=(location.search||'').match(/join=(\w+)/);if(q)$('code').value=q[1];
  document.querySelectorAll&&document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.k;b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);touch[k]=1};b.onpointerup=b.onpointercancel=()=>touch[k]=0});
  let cid=null,cx=0;ren.domElement.onpointerdown=e=>{if(coarse){cid=e.pointerId;cx=e.clientX}};ren.domElement.onpointermove=e=>{if(e.pointerId==cid){P[NET.mode?NET.me:1].yaw-=(e.clientX-cx)*.006;cx=e.clientX}};ren.domElement.onpointerup=ren.domElement.onpointercancel=()=>cid=null}
 addEventListener('keydown',e=>{const n=+e.key;if(run&&NET.mode!='guest'&&n>=1&&n<=6)load(n-1)});
-</script></body></html>
+</script><script src="clocktower.js"></script></body></html>
