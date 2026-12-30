@@ -48,7 +48,7 @@ const LV=[
 {n:'Кристалната нощ',top:0x050a2a,hor:0x2c6e8f,g:0x3f5c9e,r:0x2a2550,c:[0x5ef2ff,0xb78bff,0xff7ad9],sun:0x9fc4ff,d:'crystal',p:'smleibqt'},
 {n:'Небесните гъби',top:0x2f7fd6,hor:0xffe3ef,g:0x8ed9a8,r:0xc98a9e,c:[0xff5d5d,0xffa93a,0xffffff],sun:0xfff3d6,d:'shroom',p:'sfwibeqotl'},
 {n:'Леденото кралство',ab:'magnet',top:0x163a70,hor:0xd6f1ff,g:0x93abc4,r:0x6b86b8,c:[0x7fd8ff,0xffffff,0xb0a4ff],sun:0xffffff,d:'pine',p:'skqgkoem'},
-{n:'Часовниковата кула',ab:'',top:0x23140f,hor:0xd89a52,g:0xc99a55,r:0x5a3b28,c:[0xffd36b,0xff7a45,0x6fe0d0],sun:0xffe0b0,d:'gear',p:'shqhtieh'},
+{n:'Часовниковата кула',ab:'',top:0x1d2a66,hor:0xffb27a,g:0x8fbf6a,r:0x7a6a8a,c:[0xffd36b,0xff7a45,0x6fe0d0],sun:0xffe0b0,d:'gear',p:'shqhtieh'},
 {n:'Облачният панаир',ab:'cloud',top:0x3b1d66,hor:0xff9ec7,g:0x7ad7d0,r:0x8a5aa8,c:[0xff4fa0,0xffe45e,0x5ee7ff],sun:0xffd0e8,d:'balloon',p:'sceocqwi'}];
 let hz=[],seats=[],spin=[],S,plats,plates,bridges,orbs,fx,deco,portal,light,li=0,score=0,time=0,run=false,parts=[];
 const mat=(c,e,o)=>new T.MeshStandardMaterial({color:c,roughness:.75,emissive:e?c:0,emissiveIntensity:(e||0)*.25,flatShading:false,transparent:o!=null,opacity:o??1});
@@ -264,37 +264,37 @@ function paint(base,line,kind){const c=document.createElement('canvas');c.width=
  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.encoding=T.sRGBEncoding;t.anisotropy=4;return t}
 function clockTower(L){
  const tm=(t,u,v)=>{const m=t.clone();m.needsUpdate=true;m.repeat.set(u,v);return new T.MeshStandardMaterial({map:m,roughness:.75})};
- const wood=paint('#8a5a34','#3b2314','wood'),brick=paint('#8d4b3a','#d8b48a55','brick'),brass=paint('#c99a3e','#6b4a1666','brass');
+ const wood=paint('#c99562','#7a4f2c','wood'),brick=paint('#5d7f99','#c9d8e055','brick'),stone=paint('#e6d5b0','#a8906c','brick'),brass=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,128,128);['#b9822c','#f0cc72','#c08a30','#e6b955','#a87424'].forEach((v,i)=>g.addColorStop(i/4,v));x.fillStyle=g;x.fillRect(0,0,128,128);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.encoding=T.sRGBEncoding;return t})(),door=paint('#7a3550','#3f1a2a','wood');
  const slab=(x,y,z,w,d,t,tex)=>{const g=new T.Group();g.position.set(x,y,z);S.add(g);mesh(box(w,.8,d),tm(tex,w/5,d/5),g,0,-.42);mesh(box(w+.3,.2,d+.3),tm(brass,w/3,.2),g,0,-.75);const p={x,y,z,w,d,g,t,dx:0,dz:0};plats.push(p);return p};
  const move=(p,x,y,z)=>{p.dx=x-p.x;p.dz=z-p.z;p.x=p.g.position.x=x;p.y=p.g.position.y=y;p.z=p.g.position.z=z};
  const gear=(r,x,y,z,parent)=>{const g=new T.Group();g.position.set(x,y,z);(parent||S).add(g);const m=tm(brass,3,1);mesh(new T.TorusGeometry(r,r*.16,8,32),m,g);for(let k=0;k<12;k++){const a=k*.524;mesh(box(r*.3,r*.3,r*.25),m,g,Math.cos(a)*r*1.2,Math.sin(a)*r*1.2).rotation.z=a}for(let k=0;k<3;k++)mesh(box(r*2,r*.12,r*.1),m,g).rotation.z=k*1.047;return g};
  const near=(p,x,z,y,r)=>Math.hypot(p.pos.x-x,p.pos.z-z)<r&&Math.abs(p.pos.y-y)<.6;
  const chapter=(far,ny,w)=>segs.push({type:'C',far,ny,w});
  // декор: тухлени колони, фенери, огромни зъбни колела
- const decor=[];for(let i=0;i<16;i++){const z=4-i*8,s2=i%2?1:-1;mesh(box(3,48,3),tm(brick,1,10),S,s2*12,4,z);blocks.push({x:s2*12,y:28,z,w:3,d:3,th:48});mesh(ball(.45),mat(0xffd36b,1),S,s2*10.2,6+Math.min(14,i*1.4),z);glow(0xffb347,4,S,s2*10.2,6+Math.min(14,i*1.4),z);
+ const decor=[];for(let i=0;i<16;i++){const z=4-i*8,s2=i%2?1:-1;mesh(cyl(.9,1.1,48,14),tm(brick,2,12),S,s2*14,4,z);for(let yy=-8;yy<30;yy+=9)mesh(new T.TorusGeometry(1.1,.18,8,20),mat(0xffd36b,.3),S,s2*14,yy,z).rotation.x=1.5708;blocks.push({x:s2*14,y:28,z,w:2,d:2,th:48});mesh(ball(.45),mat(0xffd36b,1),S,s2*10.2,6+Math.min(14,i*1.4),z);glow(0xffb347,4,S,s2*10.2,6+Math.min(14,i*1.4),z);
   const g=gear(R(2.5,5),-s2*R(13,17),R(0,20),z);g.rotation.y=1.571;decor.push(g)}
  let gt=0;sync.push([()=>gt,v=>gt=v]);
  tasks.push(()=>{if(!P.some(p=>p.cast))decor.forEach((g,i)=>g.rotation.z+=dtG*(i%2?.4:-.4))});
  const dress=()=>{S.add(new T.HemisphereLight(0xffe2b0,0x6a3a55,.4));
   const face=S.children.filter(o=>o.position.z<-66&&o.position.z>-66.5&&Math.abs(o.position.y-18)<4.5);
-  walls.forEach(w=>{[...w.m.children].forEach(c=>w.m.remove(c));w.m.material=tm(wood,14,5);
+  walls.forEach(w=>{[...w.m.children].forEach(c=>w.m.remove(c));w.m.material=tm(door,6,2);
    for(const yy of[-6,-1,5])mesh(box(36,.5,.3),tm(brass,12,.3),w.m,0,yy,.3);
    for(const x of[-7.5,7.5]){mesh(box(1.2,14,.8),tm(brick,.5,4),w.m,x,0,.2);gear(1.6,x,1,.75,w.m);mesh(ball(.45),mat(0xffd36b,1),w.m,x,4.2,.8);glow(0xffb347,4,w.m,x,4.2,1)}});
   S.updateMatrixWorld(true);face.forEach(o=>walls[walls.length-3].m.attach(o));
   // скалисти основи, фенери, знамена, мозайки
   for(const[y,z,w,d]of[[0,-3,14,16],[8,-38,14,9],[14,-59.5,14,20],[14,-79.5,14,20],[14,-99.5,14,20]]){const g=new T.Group();g.position.set(0,y-.95,z);S.add(g);ground(g,w-.6,d-.6,L);
    for(const x of[-6.5,6.5])for(const dz of[-d/2+1,d/2-1]){mesh(cyl(.12,.2,2.6,8),tm(brass,1,2),S,x,y+1.3,z+dz);mesh(ball(.32),mat(0xffe27a,1),S,x,y+2.8,z+dz);glow(0xffb347,2.6,S,x,y+2.8,z+dz);solids.push({x,z:z+dz,r:.25,y})}
-   for(const[r,c]of[[2.6,0xffd36b],[1.7,0x6fe0d0],[.8,0xff7a45]])mesh(new T.TorusGeometry(r,.09,6,48),mat(c,.5),S,0,y+.01,z).rotation.x=1.5708}
+   for(const[r,c]of[[2.6,0xffd36b],[1.7,0x6fe0d0],[.8,0xff7a45]]){const o=mesh(new T.TorusGeometry(r,.09,6,48),mat(c,.3),S,0,y,z);o.rotation.x=1.5708;o.scale.z=.15;o.castShadow=false}}
   // стени на кулата със светещи прозорци
   for(const x of[-28,28])for(let i=0;i<9;i++){const z=6-i*15;mesh(box(2,60,13),tm(brick,2,9),S,x,6,z);for(const y of[4,20]){const win=mesh(new T.CircleGeometry(2.4,24),mat(i%2?0xffc76b:0x6fe0d0,1),S,x-Math.sign(x)*1.05,y,z);win.rotation.y=-Math.sign(x)*1.5708;gear(2.5,x-Math.sign(x)*1.2,y,z).rotation.y=1.5708;mesh(box(.2,6,2.2),mat(i%2?0xb8403a:0x3b5ba8,.2),S,x-Math.sign(x)*1.2,y-8,z)}}
   // махала
   const pend=[0,1,2,3,4].map(i=>{const g=new T.Group();g.position.set((i%2?1:-1)*17,30,-10-i*22);S.add(g);mesh(box(.25,16,.25),tm(brass,.2,5),g,0,-8);mesh(cyl(2.2,2.2,.5,32),tm(brass,2,2),g,0,-17).rotation.x=1.5708;glow(0xffd36b,6,g,0,-17,.5);return g});
   tasks.push(()=>pend.forEach((g,i)=>g.rotation.z=Math.sin(time*1.4+i)*.35))};
  // 1: въртящи се колела, големи разстояния
- slab(0,0,-3,14,16,'c1',wood);
+ slab(0,0,-3,14,16,'c1',stone);
  const gs=[0,1,2].map(k=>{const p=slab(0,2+k*2,-15-k*7,3.4,3.4,'',brass);gear(1.3,0,-1.1,0,p.g).rotation.x=1.571;return p});
  tasks.push(()=>{gt+=dtG;gs.forEach((p,k)=>move(p,Math.sin(gt*.8+k*2)*3.6,p.y,p.z))});
- slab(0,8,-38,14,9,'c2',brick);chapter(-34,8);
+ slab(0,8,-38,14,9,'c2',stone);chapter(-34,8);
  // 2: две големи колела, долното качва първия, горното втория
  const wheels=[[-4,8,-38],[-4,14,-53.5]].map(([x,y,z])=>{const m=mesh(cyl(2.6,2.6,.15,24),tm(wood,2,2),S,x,y+.08,z),g=gear(2.4,-6.6,y+2.6,z);g.rotation.y=1.571;return{x,y,z,m,g}});
  const lift=slab(4,8,-46.5,5,5,'',brass);let k=0;sync.push([()=>k,v=>k=v]);
@@ -302,20 +302,20 @@ function clockTower(L){
  slab(0,14,-59.5,14,20,'c3',wood);chapter(-50,14);
  // 3: сверете часовника
  const w3=wall(14,-67,14),want=[2+Math.random()*9|0,2+Math.random()*9|0],now=[0,0],t=[0,0];
- const face=mesh(cyl(3,3,.2,32),mat(0xfff1d0,.2),S,0,18,-66.4);face.rotation.x=1.571;
- const hand=(len,c,z)=>{const g=new T.Group();g.position.set(0,18,z);S.add(g);mesh(box(.22,len,.08),mat(c,.5),g,0,len/2);return g};
+ const face=mesh(cyl(3,3,.2,32),mat(0xfff1d0,.2),S,0,18,-66.4);face.rotation.x=1.571;mesh(new T.TorusGeometry(3.15,.28,10,48),tm(brass,6,1),S,0,18,-66.3);mesh(new T.TorusGeometry(3.6,.08,8,48),mat(0xffd36b,.8),S,0,18,-66.3);
+ const hand=(len,c,z)=>{const g=new T.Group();g.position.set(0,18,z);S.add(g);mesh(box(.36,len,.08),mat(c,.5),g,0,len/2);mesh(new T.ConeGeometry(.35,.6,3),mat(c,.5),g,0,len).scale.z=.2;return g};
  for(let n=0;n<12;n++){const a=n*.5236;mesh(box(.15,n?.35:.8,.05),mat(0x3b2314),S,Math.sin(a)*2.6,18+Math.cos(a)*2.6,-66.25).rotation.z=-a}
  const hs=[hand(2.4,HC[0],-66.15),hand(1.6,HC[1],-66.05)],q=[plate(0,-4,14,-59),plate(1,4,14,-59)];
  // чертежи на пода на високи площадки: отдолу не се виждат
  [-1,1].forEach((side,n)=>{const owner=1-n;
-  [0,1,2].forEach(k=>slab(side*(9.5+k*4),16+k*2,-56,2.6,2.6,'',k%2?wood:brass));slab(side*23,22,-56,7,7,'',brick);
+  [0,1,2].forEach(k=>slab(side*(9.5+k*4),16+k*2,-56,2.6,2.6,'',k%2?wood:brass));slab(side*23,22,-56,7,7,'',stone);
   const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#f3e2b8';x.fillRect(0,0,256,256);x.strokeStyle=x.fillStyle='#3b2314';x.lineWidth=6;x.beginPath();x.arc(128,128,112,0,7);x.stroke();
   x.font='bold 22px sans-serif';x.textAlign='center';x.textBaseline='middle';for(let h=1;h<=12;h++){const a=h*.5236;x.fillText(h,128+Math.sin(a)*90,128-Math.cos(a)*90)}
   const a=want[owner]*.5236,l=owner?48:70;x.strokeStyle=owner?'#1f9e62':'#d9601a';x.lineWidth=14;x.lineCap='round';x.beginPath();x.moveTo(128,128);x.lineTo(128+Math.sin(a)*l,128-Math.cos(a)*l);x.stroke();
   const tx=new T.CanvasTexture(c);tx.encoding=T.sRGBEncoding;mesh(new T.PlaneGeometry(5,5),new T.MeshBasicMaterial({map:tx}),S,side*23,22.03,-56).rotation.x=-1.5708;glow(owner?HC[1]:HC[0],4,S,side*23,25,-56)});
  w3.test=()=>now[0]==want[0]&&now[1]==want[1]&&!q.some(stood);chapter(-67,14,w3);
  // 4: трите липсващи зъбни колела; най-голямото се носи от двамата
- slab(0,14,-79.5,14,20,'c4',brick);const w4=wall(14,-87,14);
+ slab(0,14,-79.5,14,20,'c4',stone);const w4=wall(14,-87,14);
  slab(-5,16.5,-75,3,3,'',wood);slab(5,16.5,-78,3,3,'',wood);
  const cogs=[[.8,-5,17,-75,4],[1.2,5,17,-78,-4],[1.8,0,14.4,-73,0]].map(([r,x,y,z,tx])=>{const g=gear(r,x,y,z);g.rotation.x=1.571;mesh(new T.TorusGeometry(r*1.2,.1,6,32),mat(0xffd36b,.8),S,tx,14.08,-83).rotation.x=1.571;return{r,g,tx,by:-1,done:0}});
  sync.push([()=>cogs.map(c=>[c.g.position.x,c.g.position.y,c.g.position.z,c.done]),v=>cogs.forEach((c,i)=>{c.g.position.set(v[i][0],v[i][1],v[i][2]);c.done=v[i][3]})]);
@@ -338,7 +338,7 @@ function clockTower(L){
  dress();
  return[-112,14]}
 let blocks=[];
-function build(n){blocks=[];sync=[];document.querySelectorAll('.task').forEach(e=>e.textContent='');
+function build(n){blocks=[];ren.toneMappingExposure=n%6==4?.78:.72;sync=[];document.querySelectorAll('.task').forEach(e=>e.textContent='');
  li=n%6;hz=[];seats=[];spin=[];const L=LV[li];S=new T.Scene();plats=[];plates=[];bridges=[];orbs=[];deco=[];parts=[];walls=[];segs=[];back=[];solids=[];views=[];prog=0;priv=[];crates=[];tasks=[];score=0;own=0;seen=new Set();
  const hor=new T.Color(L.hor).multiplyScalar(.42);S.fog=new T.Fog(hor,40,140);
  S.add(new T.Mesh(new T.SphereGeometry(400,24,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{a:{value:new T.Color(L.top)},b:{value:hor}},
