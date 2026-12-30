@@ -197,12 +197,17 @@ function animChar(p,dt){
  if(flipStart){h.play('DoubleJump_Flip',.08);p.animLock=.6}
  else if(leftGround&&p.v.y>4){h.play('Jump_InPlace',.08);p.animLock=.32}
  else if(p.dash>0&&h.cur!=='Dash'){h.play('Dash',.06);p.animLock=Math.max(p.animLock,.25)}
- else if(landed&&p.v.y<=0&&sp<4){h.play('Land',.06);p.animLock=.22}
+ else if(landed&&(p.fallV||0)<-6&&sp<4){h.play('Land',.06);p.animLock=.22}
+ // airborne grace: running downhill the hero loses ground contact for a
+ // few frames at a time -- keep the run cycle instead of flashing Fall
+ p.airT=p.on?0:(p.airT||0)+dt;
+ p.fallV=p.on?0:Math.min(p.fallV||0,p.v.y);
+ const briefAir=!p.on&&p.airT<.28&&p.v.y>-7&&sp>1.5;
  if(p.animLock<=0){
-  if(!p.on)h.play(p.v.y<-2.5?'Fall':'Jump_InPlace');
+  if(!p.on&&!briefAir)h.play(p.v.y<-4.5?'Fall':'Jump_InPlace');
   else if(p.cast)h.play('Wave');
   else if(p.push&&sp>.4)h.play('Push');
-  else if(sp>4)h.play('Run');
+  else if(sp>3.6)h.play('Run');
   else if(sp>.5)h.play('Walk');
   else h.play(run&&p.idleT>10?'AFK_Idle':'Idle_Bouncy')}
  // AFK timer only counts during actual play, not in the menu
@@ -211,8 +216,8 @@ function animChar(p,dt){
  if(a){
   // match stride frequency to ground speed (game max speed is 8 u/s,
   // character is ~2.05 tall): Run clip matches ~5.2 u/s at timeScale 1
-  a.timeScale=h.cur==='Run'?Math.min(1.9,Math.max(.85,sp/5.2))
-   :h.cur==='Walk'?Math.min(1.8,Math.max(.7,sp/2.4))
+  a.timeScale=h.cur==='Run'?Math.min(1.9,Math.max(.9,sp/5.15))
+   :h.cur==='Walk'?Math.min(1.8,Math.max(.75,sp/2.55))
    :h.cur==='Jump_InPlace'||h.cur==='DoubleJump_Flip'?1.2
    :h.cur==='Dash'?1.3:h.cur==='Push'?1.15:1}
  p.wasOn=p.on;
