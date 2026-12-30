@@ -48,7 +48,7 @@ const LV=[
 {n:'Кристалната нощ',top:0x050a2a,hor:0x2c6e8f,g:0x3f5c9e,r:0x2a2550,c:[0x5ef2ff,0xb78bff,0xff7ad9],sun:0x9fc4ff,d:'crystal',p:'smleibqt'},
 {n:'Небесните гъби',top:0x2f7fd6,hor:0xffe3ef,g:0x8ed9a8,r:0xc98a9e,c:[0xff5d5d,0xffa93a,0xffffff],sun:0xfff3d6,d:'shroom',p:'sfwibeqotl'},
 {n:'Леденото кралство',ab:'magnet',top:0x163a70,hor:0xd6f1ff,g:0x93abc4,r:0x6b86b8,c:[0x7fd8ff,0xffffff,0xb0a4ff],sun:0xffffff,d:'pine',p:'skqgkoem'},
-{n:'Часовниковата кула',ab:'time',top:0x23140f,hor:0xd89a52,g:0xc99a55,r:0x5a3b28,c:[0xffd36b,0xff7a45,0x6fe0d0],sun:0xffe0b0,d:'gear',p:'shqhtieh'},
+{n:'Часовниковата кула',ab:'',top:0x23140f,hor:0xd89a52,g:0xc99a55,r:0x5a3b28,c:[0xffd36b,0xff7a45,0x6fe0d0],sun:0xffe0b0,d:'gear',p:'shqhtieh'},
 {n:'Облачният панаир',ab:'cloud',top:0x3b1d66,hor:0xff9ec7,g:0x7ad7d0,r:0x8a5aa8,c:[0xff4fa0,0xffe45e,0x5ee7ff],sun:0xffd0e8,d:'balloon',p:'sceocqwi'}];
 let hz=[],seats=[],spin=[],S,plats,plates,bridges,orbs,fx,deco,portal,light,li=0,score=0,time=0,run=false,parts=[];
 const mat=(c,e,o)=>new T.MeshStandardMaterial({color:c,roughness:.75,emissive:e?c:0,emissiveIntensity:(e||0)*.25,flatShading:false,transparent:o!=null,opacity:o??1});
@@ -237,7 +237,7 @@ ren.domElement.onclick=()=>{try{const r=ren.domElement.requestPointerLock();r&&r
 addEventListener('mousemove',e=>{if(run&&!coarse&&(document.pointerLockElement||e.buttons))P[NET.mode?NET.me:1].yaw-=e.movementX*.003});
 P.forEach(p=>p.cam=new T.PerspectiveCamera(65,1,.1,600));
 const NAMES=['Искра','Мъх'],HC=[0xff8a3d,0x4fd99a];
-const HINT={c1:'Колела: прескачайте по тях. Задръж F или / и времето спира за партньора ти.',c2:'Единият тича в голямото колело, другият се качва с асансьора и стъпва на жълтата плоча.',c3:'Часовникът не показва правилния час. Някъде встрани има чертежи...',c4:'Кукувицата бяга. Приклещете я заедно и я хванете 3 пъти.',c5:'Тичайте заедно около ключа в една посока: 3 навивки.',b:'Мост: единият стои на плочата в своя цвят, другият минава. После обратно.',l:'Асансьор: партньорът ти държи плочата в своя цвят, докато се качваш. Горе е неговият ред.',f:'Сал: движи се само докато партньорът стои на плочата си.',w:'Висока стена: Мъх стои до нея, Искра скача върху главата му и я прескача. Плочата отзад отваря.',t:'Двоен печат: застанете едновременно, всеки на своята плоча.',m:'Подвижни платформи',g:'Напред!',V:'Мъх: застани на зелената плоча и задръж умението, за да израсне лианата под Искра. Горе е ред на Искра.',F:'Цветята цъфтят, докато партньорът стои на плочата си и държи умението. Те подхвърлят!',L:'Листата: партньорът стои на плочата си. Задържа умението за жълтите, пуска за зелените. Без двоен скок по тях.',T:'Искра свети и пази Мъх от сянката. Мъх полива трите пъпки.',i:'Невидим път: единият стои на плочата си, вижда плочките и насочва другия.',q:'Код: единият вижда реда на таблото отстрани и диктува. Другият вижда цветните бутони и ги натиска (до 6 сек между тях).',o:'Тежък сандък: бутайте заедно.',e:'Пазител: единият го примамва отблизо, другият докосва светналите кристали.',k:'Катапулт: застани на едната площадка, партньорът скача на другата. После прелетелият стъпва на ЖЪЛТАТА, а вторият стои на площадка тук.',h:'Чукове: дръж F или /, за да спреш времето за ПАРТНЬОРА си.',c:'Облак: дръж F или / и управлявай облака със своите клавиши, докато партньорът стои на него.'};
+const HINT={b:'Мост: единият стои на плочата в своя цвят, другият минава. После обратно.',l:'Асансьор: партньорът ти държи плочата в своя цвят, докато се качваш. Горе е неговият ред.',f:'Сал: движи се само докато партньорът стои на плочата си.',w:'Висока стена: Мъх стои до нея, Искра скача върху главата му и я прескача. Плочата отзад отваря.',t:'Двоен печат: застанете едновременно, всеки на своята плоча.',m:'Подвижни платформи',g:'Напред!',V:'Мъх: застани на зелената плоча и задръж умението, за да израсне лианата под Искра. Горе е ред на Искра.',F:'Цветята цъфтят, докато партньорът стои на плочата си и държи умението. Те подхвърлят!',L:'Листата: партньорът стои на плочата си. Задържа умението за жълтите, пуска за зелените. Без двоен скок по тях.',T:'Искра свети и пази Мъх от сянката. Мъх полива трите пъпки.',i:'Невидим път: единият стои на плочата си, вижда плочките и насочва другия.',q:'Код: единият вижда реда на таблото отстрани и диктува. Другият вижда цветните бутони и ги натиска (до 6 сек между тях).',o:'Тежък сандък: бутайте заедно.',e:'Пазител: единият го примамва отблизо, другият докосва светналите кристали.',k:'Катапулт: застани на едната площадка, партньорът скача на другата. После прелетелият стъпва на ЖЪЛТАТА, а вторият стои на площадка тук.',h:'Чукове: дръж F или /, за да спреш времето за ПАРТНЬОРА си.',c:'Облак: дръж F или / и управлявай облака със своите клавиши, докато партньорът стои на него.'};
 const fall=(()=>{const c=document.createElement('canvas');c.width=32;c.height=256;const x=c.getContext('2d');for(let i=0;i<90;i++){x.fillStyle='rgba(200,240,255,'+R(.1,.5)+')';x.fillRect(R(0,30),R(0,256),R(1,4),R(10,60))}const t=new T.CanvasTexture(c);t.wrapT=T.RepeatWrapping;return t})();
 let sync=[],lvSeed=0,flies=[],back=[],solids=[],views=[],prog=0,walls=[],segs=[],priv=[],crates=[],tasks=[],dtG=0,own=0,seen;
 const stood=q=>P.some((p,i)=>(q.o<0||q.o==i)&&Math.hypot(p.pos.x-q.x,p.pos.z-q.z)<1.4&&Math.abs(p.pos.y-q.y)<.5);
@@ -268,19 +268,19 @@ function clockTower(L){
  const near=(p,x,z,y,r)=>Math.hypot(p.pos.x-x,p.pos.z-z)<r&&Math.abs(p.pos.y-y)<.6;
  const chapter=(far,ny,w)=>segs.push({type:'C',far,ny,w});
  // декор: тухлени колони, фенери, огромни зъбни колела
- const decor=[];for(let i=0;i<16;i++){const z=4-i*8,s2=i%2?1:-1;mesh(box(3,48,3),tm(brick,1,10),S,s2*12,4,z);mesh(ball(.45),mat(0xffd36b,1),S,s2*10.2,6+Math.min(14,i*1.4),z);glow(0xffb347,4,S,s2*10.2,6+Math.min(14,i*1.4),z);
+ const decor=[];for(let i=0;i<16;i++){const z=4-i*8,s2=i%2?1:-1;mesh(box(3,48,3),tm(brick,1,10),S,s2*12,4,z);blocks.push({x:s2*12,y:28,z,w:3,d:3,th:48});mesh(ball(.45),mat(0xffd36b,1),S,s2*10.2,6+Math.min(14,i*1.4),z);glow(0xffb347,4,S,s2*10.2,6+Math.min(14,i*1.4),z);
   const g=gear(R(2.5,5),-s2*R(13,17),R(0,20),z);g.rotation.y=1.571;decor.push(g)}
  let gt=0;sync.push([()=>gt,v=>gt=v]);
  tasks.push(()=>{if(!P.some(p=>p.cast))decor.forEach((g,i)=>g.rotation.z+=dtG*(i%2?.4:-.4))});
- // 1: въртящи се колела
+ // 1: въртящи се колела, големи разстояния
  slab(0,0,-3,14,16,'c1',wood);
- const gs=[0,1,2,3].map(k=>{const p=slab(0,2+k*1.8,-14-k*5,4.2,4.2,'',brass);gear(1.6,0,-1.1,0,p.g).rotation.x=1.571;return p});
- tasks.push(()=>{if(!P.some(p=>p.cast))gt+=dtG;gs.forEach((p,k)=>move(p,Math.sin(gt*.9+k*1.7)*3.2,p.y,p.z))});
- slab(0,8,-36.5,14,12,'c2',brick);chapter(-31,8);
- // 2: колело за тичане вдига асансьора
- const wh=mesh(cyl(2.6,2.6,.15,24),tm(wood,2,2),S,-4,8.08,-38);const big=gear(2.4,-6.6,10.6,-38);big.rotation.y=1.571;
- const lift=slab(4,8,-46.5,5,5,'',brass),hold=plate(0,-4,14,-54);hold.o=-1;let k=0;sync.push([()=>k,v=>k=v]);
- tasks.push(()=>{const run2=P.some(p=>near(p,-4,-38,8,2.6)&&Math.hypot(p.v.x,p.v.z)>3);if(run2)big.rotation.z+=dtG*4;k=Math.max(0,Math.min(1,k+(run2||stood(hold)?dtG*.3:-dtG*.25)));move(lift,4,8+6*k,-46.5);wh.rotation.y+=run2?dtG*4:0});
+ const gs=[0,1,2].map(k=>{const p=slab(0,2+k*2,-15-k*7,3.4,3.4,'',brass);gear(1.3,0,-1.1,0,p.g).rotation.x=1.571;return p});
+ tasks.push(()=>{gt+=dtG;gs.forEach((p,k)=>move(p,Math.sin(gt*.8+k*2)*3.6,p.y,p.z))});
+ slab(0,8,-38,14,9,'c2',brick);chapter(-34,8);
+ // 2: две големи колела, долното качва първия, горното втория
+ const wheels=[[-4,8,-38],[-4,14,-53.5]].map(([x,y,z])=>{const m=mesh(cyl(2.6,2.6,.15,24),tm(wood,2,2),S,x,y+.08,z),g=gear(2.4,-6.6,y+2.6,z);g.rotation.y=1.571;return{x,y,z,m,g}});
+ const lift=slab(4,8,-46.5,5,5,'',brass);let k=0;sync.push([()=>k,v=>k=v]);
+ tasks.push(()=>{let on=false;for(const w of wheels)if(P.some(p=>near(p,w.x,w.z,w.y,2.6)&&Math.hypot(p.v.x,p.v.z)>3)){on=true;w.g.rotation.z+=dtG*4;w.m.rotation.y+=dtG*4}k=Math.max(0,Math.min(1,k+(on?dtG*.3:-dtG*.25)));move(lift,4,8+6*k,-46.5)});
  slab(0,14,-59.5,14,20,'c3',wood);chapter(-50,14);
  // 3: сверете часовника
  const w3=wall(14,-67,14),want=[2+Math.random()*9|0,2+Math.random()*9|0],now=[0,0],t=[0,0];
@@ -288,41 +288,38 @@ function clockTower(L){
  const hand=(len,c,z)=>{const g=new T.Group();g.position.set(0,18,z);S.add(g);mesh(box(.22,len,.08),mat(c,.5),g,0,len/2);return g};
  for(let n=0;n<12;n++){const a=n*.5236;mesh(box(.15,n?.35:.8,.05),mat(0x3b2314),S,Math.sin(a)*2.6,18+Math.cos(a)*2.6,-66.25).rotation.z=-a}
  const hs=[hand(2.4,HC[0],-66.15),hand(1.6,HC[1],-66.05)],q=[plate(0,-4,14,-59),plate(1,4,14,-59)];
- // схеми в края на две странични разклонения; всеки вижда чертежа за стрелката на партньора
+ // чертежи на пода на високи площадки: отдолу не се виждат
  [-1,1].forEach((side,n)=>{const owner=1-n;
-  slab(side*9.5,14,-56,2.6,2.6,'',brass);const mv=slab(side*13.5,15,-56,2.6,2.6,'',wood);slab(side*17.5,15.5,-56,2.6,2.6,'',brass);slab(side*23,16,-56,6,6,'',brick);
-  tasks.push(()=>move(mv,mv.x,n?15+Math.sin(time*1.3):15,n?-56:-56+Math.sin(time*1.1)*2.5));
-  mesh(box(.3,4.2,4.2),tm(wood,1,1),S,side*25.4,18.2,-56);
+  [0,1,2].forEach(k=>slab(side*(9.5+k*4),16+k*2,-56,2.6,2.6,'',k%2?wood:brass));slab(side*23,22,-56,7,7,'',brick);
   const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#f3e2b8';x.fillRect(0,0,256,256);x.strokeStyle=x.fillStyle='#3b2314';x.lineWidth=6;x.beginPath();x.arc(128,128,112,0,7);x.stroke();
   x.font='bold 22px sans-serif';x.textAlign='center';x.textBaseline='middle';for(let h=1;h<=12;h++){const a=h*.5236;x.fillText(h,128+Math.sin(a)*90,128-Math.cos(a)*90)}
-  const a=want[owner]*.5236,l=owner?48:70;x.strokeStyle=owner?'#1f9e62':'#d9601a';x.lineWidth=12;x.lineCap='round';x.beginPath();x.moveTo(128,128);x.lineTo(128+Math.sin(a)*l,128-Math.cos(a)*l);x.stroke();
-  const tx=new T.CanvasTexture(c);tx.encoding=T.sRGBEncoding;
-  const m=mesh(new T.PlaneGeometry(3.8,3.8),new T.MeshBasicMaterial({map:tx}),S,side*25.2,18.2,-56);m.rotation.y=-side*1.5708;m.userData.c=-1;priv.push({o:m,i:1-owner});
-  glow(0xffd36b,3,S,side*24,21,-56)});
- sync.push([()=>now.slice(),v=>{now[0]=v[0];now[1]=v[1]}]);
- tasks.push(()=>{q.forEach((pl,i)=>{if(!w3.open&&stood(pl)){if((t[i]+=dtG)>1){t[i]=0;now[i]=(now[i]+1)%12}}else t[i]=0});hs.forEach((h,i)=>h.rotation.z=-now[i]*.5236)});
+  const a=want[owner]*.5236,l=owner?48:70;x.strokeStyle=owner?'#1f9e62':'#d9601a';x.lineWidth=14;x.lineCap='round';x.beginPath();x.moveTo(128,128);x.lineTo(128+Math.sin(a)*l,128-Math.cos(a)*l);x.stroke();
+  const tx=new T.CanvasTexture(c);tx.encoding=T.sRGBEncoding;mesh(new T.PlaneGeometry(5,5),new T.MeshBasicMaterial({map:tx}),S,side*23,22.03,-56).rotation.x=-1.5708;glow(owner?HC[1]:HC[0],4,S,side*23,25,-56)});
  w3.test=()=>now[0]==want[0]&&now[1]==want[1]&&!q.some(stood);chapter(-67,14,w3);
- // 4: хванете златната кукувица
- slab(0,14,-79.5,14,20,'c4',brick);const w4=wall(14,-87,14);let got=0,cool=0;
- const bird=new T.Group();bird.position.set(0,15,-79);S.add(bird);mesh(ball(.55),tm(brass,1,1),bird);glow(0xffd36b,3,bird);
- const wings=[-1,1].map(x=>mesh(box(1,.08,.5),mat(0xfff1d0,.4),bird,x*.8));
- sync.push([()=>[bird.position.x,bird.position.z,got],v=>{bird.position.x=v[0];bird.position.z=v[1];got=v[2]}]);
- tasks.push(()=>{wings.forEach((w,i)=>w.rotation.z=Math.sin(time*18)*(i?.6:-.6));if(w4.open){bird.userData.gone=true;bird.visible=false;return}
-  const b=bird.position,d=p=>Math.hypot(p.pos.x-b.x,p.pos.z-b.z),[u,v]=[...P].sort((a,c)=>d(a)-d(c));
-  if(d(u)<6){const n=d(u)||1;b.x+=(b.x-u.pos.x)/n*6*dtG;b.z+=(b.z-u.pos.z)/n*6*dtG}
-  b.x=Math.max(-6,Math.min(6,b.x));b.z=Math.max(-85,Math.min(-72,b.z));
-  if((cool-=dtG)<0&&d(u)<1.4&&d(v)<5&&Math.abs(u.pos.y-14)<3){got++;cool=2;burst(b,0xffd36b,40,7);say('Хваната '+got+' от 3');b.x=-b.x||4;b.z=-157-b.z}});
- w4.test=()=>got>=3;chapter(-87,14,w4);
+ // 4: трите липсващи зъбни колела; най-голямото се носи от двамата
+ slab(0,14,-79.5,14,20,'c4',brick);const w4=wall(14,-87,14);
+ slab(-5,16.5,-75,3,3,'',wood);slab(5,16.5,-78,3,3,'',wood);
+ const cogs=[[.8,-5,17,-75,4],[1.2,5,17,-78,-4],[1.8,0,14.4,-73,0]].map(([r,x,y,z,tx])=>{const g=gear(r,x,y,z);g.rotation.x=1.571;mesh(new T.TorusGeometry(r*1.2,.1,6,32),mat(0xffd36b,.8),S,tx,14.08,-83).rotation.x=1.571;return{r,g,tx,by:-1,done:0}});
+ sync.push([()=>cogs.map(c=>[c.g.position.x,c.g.position.y,c.g.position.z,c.done]),v=>cogs.forEach((c,i)=>{c.g.position.set(v[i][0],v[i][1],v[i][2]);c.done=v[i][3]})]);
+ tasks.push(()=>{if(NET.mode=='guest')return;cogs.forEach(c=>{const q=c.g.position;if(c.done){c.g.rotation.z+=dtG*2;return}
+  const close=p=>Math.hypot(p.pos.x-q.x,p.pos.z-q.z)<c.r+1.2&&Math.abs(p.pos.y+.5-q.y)<(c.r>1.5?3.5:1.8);
+  if(c.r>1.5){if(P.every(close))q.set((P[0].pos.x+P[1].pos.x)/2,(P[0].pos.y+P[1].pos.y)/2+2.6,(P[0].pos.z+P[1].pos.z)/2);else q.y=Math.max(14.4,q.y-8*dtG)}
+  else{if(c.by<0)c.by=P.findIndex((p,i)=>close(p)&&!cogs.some(o=>o!=c&&!o.done&&o.by==i));if(c.by>=0){const p=P[c.by].pos;q.set(p.x,p.y+2.8,p.z)}}
+  if(Math.hypot(q.x-c.tx,q.z+83)<1.3&&q.y<19){c.done=1;q.set(c.tx,14.4,-83);burst(q,0xffd36b,30,5)}})});
+ w4.test=()=>cogs.every(c=>c.done);chapter(-87,14,w4);
  // 5: навийте голямата пружина заедно
  slab(0,14,-99.5,14,20,'c5',wood);const w5=wall(14,-106,14),key=new T.Group();key.position.set(0,14,-98);S.add(key);
  mesh(cyl(1,1.3,3,16),tm(brass,3,1),key,0,1.5);for(const x of[-1,1])mesh(new T.TorusGeometry(.9,.22,8,24),tm(brass,2,1),key,x*1.3,3.6);solids.push({x:0,z:-98,r:1.3,y:14});
+ for(let n=0;n<10;n++){const a=n*.628,g=new T.Group();g.position.set(Math.sin(a)*4,14.06,-98+Math.cos(a)*4);g.rotation.y=a+1.5708;S.add(g);const c=mesh(new T.ConeGeometry(.55,1.3,3),mat(HC[n%2],.9),g);c.rotation.x=1.5708;c.scale.z=.1}
+ const lamps=[-1,0,1].map(x=>mesh(ball(.45),new T.MeshBasicMaterial({color:0x222033}),S,x*1.4,19.5,-98));
  let wind=0;const last=[null,null];sync.push([()=>wind,v=>wind=v]);
  tasks.push(()=>{const d=P.map((p,i)=>{const a=Math.atan2(p.pos.x,p.pos.z+98),o=last[i];last[i]=a;return o!=null&&near(p,0,-98,14,6)?Math.atan2(Math.sin(a-o),Math.cos(a-o)):0});
-  if(!w5.open&&d[0]*d[1]>0){const before=wind/6.283|0;wind+=Math.min(Math.abs(d[0]),Math.abs(d[1]));if((wind/6.283|0)>before)say('Навивка '+(wind/6.283|0)+' от 3')}key.rotation.y=wind});
+  if(!w5.open&&d[0]>0&&d[1]>0)wind+=Math.min(d[0],d[1]);lamps.forEach((l,n)=>l.material.color.setHex(wind>=(n+1)*6.283?0x7dff7a:0x222033));key.rotation.y=wind});
  w5.test=()=>wind>=18.85;chapter(-106,14,w5);
  walls.forEach(w=>w.m.userData.c=-1);
  return[-112,14]}
-function build(n){sync=[];document.querySelectorAll('.task').forEach(e=>e.textContent='');
+let blocks=[];
+function build(n){blocks=[];sync=[];document.querySelectorAll('.task').forEach(e=>e.textContent='');
  li=n%6;hz=[];seats=[];spin=[];const L=LV[li];S=new T.Scene();plats=[];plates=[];bridges=[];orbs=[];deco=[];parts=[];walls=[];segs=[];back=[];solids=[];views=[];prog=0;priv=[];crates=[];tasks=[];score=0;own=0;seen=new Set();
  const hor=new T.Color(L.hor).multiplyScalar(.42);S.fog=new T.Fog(hor,40,140);
  S.add(new T.Mesh(new T.SphereGeometry(400,24,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{a:{value:new T.Color(L.top)},b:{value:hor}},
@@ -464,6 +461,7 @@ function step(p,i,dt){
  for(const w of walls)if(!w.open&&Math.abs(p.pos.x)<30&&p.pos.y<w.y+w.h&&p.pos.y>w.y-20){const sd=oz>w.z?1:-1;if((p.pos.z-w.z)*sd<.6){p.pos.z=w.z+sd*.6;p.v.z=0}}
  for(const c of crates){const b=c.m.position,x=p.pos.x-b.x,z=p.pos.z-b.z;if(Math.abs(x)<1.7&&Math.abs(z)<1.7&&p.pos.y<c.y+2.1){if(Math.abs(x)>Math.abs(z))p.pos.x=b.x+Math.sign(x)*1.7;else p.pos.z=b.z+Math.sign(z)*1.7}}
  for(const o of solids){const dx=p.pos.x-o.x,dz=p.pos.z-o.z,m=o.r+.35;if(Math.abs(dz)<m&&Math.abs(p.pos.y-o.y)<2.5){const d=Math.hypot(dx,dz);if(d<m&&d>.01){p.pos.x=o.x+dx/d*m;p.pos.z=o.z+dz/d*m}}}
+ for(const s of[...plats,...blocks]){if(s.h||s.off&&s.off()||oy>=s.y-.35||p.pos.y>=s.y-.35||p.pos.y+1.8<=s.y-(s.th||1.2))continue;const dx=p.pos.x-s.x,dz=p.pos.z-s.z,hx=s.w/2+.46,hz=s.d/2+.46;if(Math.abs(dx)<hx&&Math.abs(dz)<hz){if(hx-Math.abs(dx)<hz-Math.abs(dz))p.pos.x=s.x+(Math.sign(dx)||1)*hx;else p.pos.z=s.z+(Math.sign(dz)||1)*hz}}
  let g=null;for(const s of[...plats,...bridges.filter(b=>b.on>0)])if(!s.off||!s.off())
   {const sx=s.cx?s.cx(p.pos.z):s.x,sy=s.h?s.h(p.pos.z):s.y;if(Math.abs(p.pos.x-sx)<s.w/2+.45&&Math.abs(p.pos.z-s.z)<s.d/2+.45&&oy>=sy-(s.h?2.5:1)){if(p.v.y<=0&&(p.pos.y<=sy||p.on&&p.pos.y-sy<.35)){g=s;p.pos.y=sy;p.soft=!!s.soft}else if(s.h&&p.pos.y<sy)p.pos.y=sy}}
  if(g){if(!p.on){p.sq=-Math.min(.4,-p.v.y*.025);burst(p.pos,0xffffff,8,2)}p.v.y=0;p.j=2;p.pos.x+=g.dx;p.pos.z+=g.dz;if(g.w>10){p.safe.set(i?2:-2,g.y,g.z+g.d/2-3);if(!seen.has(g)&&HINT[g.t]){seen.add(g);say(HINT[g.t])}}}
