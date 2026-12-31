@@ -586,7 +586,7 @@ function frame(now){
   c.aspect=vw/H;const fov=p.dash>0?78:65;c.fov+=(fov-c.fov)*Math.min(1,dt*10);c.updateProjectionMatrix();
   light.target.position.copy(p.pos);light.position.copy(p.pos).add(V(10,22,8));
   for(const o of S.children)if(o.userData.c!=null)o.visible=!o.userData.gone;
-  for(const c of plats)if(c.g)c.g.visible=c.g.visible&&Math.abs(c.z-p.pos.z)<130;
+  for(const c of plats)if(c.g)c.g.visible=Math.abs(c.z-p.pos.z)<130;
   for(const v of priv)v.o.visible=v.o.visible&&(!!(v.open&&v.open())||v.i==i&&(!v.hold||v.hold()));
   views.forEach(f=>f(i));
   ren.setViewport(slot*vw,0,vw,H);ren.setScissor(slot*vw,0,vw,H);ren.render(S,c)});
